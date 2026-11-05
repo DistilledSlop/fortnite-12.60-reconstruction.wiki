@@ -1,11 +1,31 @@
 # Reconstruction screenshots
 
-This page is for screenshots taken from the reconstructed Unreal Engine project: menus, lobby, maps, and gameplay.
+Fresh captures from the reconstructed Unreal Engine project. Rough rendering is shown as it currently appears.
 
-**No current reconstruction screenshots are published here yet.** The previous progress chart and workflow diagram have been removed. Source recovery and dashboard percentages do not establish what the reconstructed game currently displays.
+## Root layout — November 5, 2026
 
-The old October Apollo captures are not evidence of the current reconstruction. Images in `porting/generated/shots` are from the original game and are excluded from this gallery.
+![Reconstructed Root layout with partially rendered notification panels](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/root-layout.png)
 
-New images must come from a fresh reconstruction run and identify the capture date, source revision, build revision, scene, and visible limitations. A screenshot from an older executable must not be presented as showing newer source changes. If the current build cannot reach a menu or map, that blocker belongs alongside the capture attempt.
+The fresh Linux client renders notification panels, text, icons and the voice-channel panel from the original cooked UI assets through reconstructed project code. The panels overlap, input labels remain unresolved and most of the viewport is black. This diagnostic attachment does not establish a working lobby or username sign-in flow.
 
-See [Project status](Project-Status) for implementation estimates and runtime acceptance milestones.
+Captured November 5, 2026 UTC at 1280×720 using software Vulkan. Client built from source revision `6d0f22d80d86c788a1df18cf2c5c4130505d83ac`; the client build passed. [Capture provenance](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/provenance.json).
+
+## Apollo terrain preview — November 5, 2026
+
+Fresh standalone captures from the same reconstructed client build. The runtime spawned all 61 staged terrain meshes. These shots show the terrain preview; buildings, vegetation and gameplay are missing, with visible white patches, seams and incomplete materials. They do not establish native landscape streaming parity. Both client and dedicated-server builds passed; these captures are standalone, not a network join test.
+
+![Ground-level terrain and sky](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-initial.png)
+
+Ground-level view of the terrain and sky.
+
+![Elevated view of reconstructed terrain](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-opposite.png)
+
+Elevated view showing hills, coastline and unfinished terrain materials.
+
+![Overhead terrain view showing material gaps](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-overview.png)
+
+Overhead view showing river shapes, terrain detail and the remaining white material patches.
+
+The separate sign-in widget capture currently crashes while loading a cooked material, before attachment. It has no screenshot yet.
+
+The old October Apollo captures and images in `porting/generated/shots` are excluded from this gallery. See [Project status](Project-Status) for implementation estimates and runtime acceptance milestones.
