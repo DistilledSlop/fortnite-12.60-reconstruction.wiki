@@ -1,11 +1,17 @@
-# Documentation index
+# Documentation
 
-This index covers the tracked Markdown at snapshot `9880716d`, with source paths and titles on each domain page. GitHub wiki search can search the archive text. `AGENTS.md` is intentionally excluded because it contains agent instructions rather than project documentation. Historical handoffs are indexed separately.
+The wiki explains the project and recovered source by subsystem. Detailed function evidence and historical investigation notes remain beside the code in the [repository](https://github.com/DistilledSlop/fortnite-12.60-reconstruction).
 
-- [Project and other evidence](Archive-Project) (20 documents)
-- [Backend and server](Archive-Backend) (6 documents)
-- [Frontend](Archive-Frontend) (126 documents)
-- [Native and source](Archive-Native) (7 documents)
-- [Materials](Archive-Materials) (22 documents)
-- [Behavior evidence](Archive-Behavior) (182 documents)
-- [Historical handoffs](Archive-Historical) (244 documents)
+| Guide | Contents |
+|---|---|
+| [Project status](Project-Status) | Acceptance milestones and current limitations |
+| [Setup and workflow](Setup-and-Workflow) | Development environment and commands |
+| [Architecture](Architecture) | Client, server, services, and recovery pipeline |
+| [Source layout](Source-layout-and-reconstruction) | Modules, generated classes, and implementations |
+| [API navigation](API-navigation-and-conventions) | Finding functions, signatures, and evidence |
+| [Source and API index](Source-and-API-Index) | Code and subsystem entry points |
+| [Maps and world](Maps-and-world) | Apollo, terrain, streaming, and world systems |
+| [Wind interfaces and lifecycle](Wind-interfaces-and-lifecycle) | Wind APIs, data, and integration |
+| [Visual progress](Visual-Progress) | Dashboard and labeled architecture diagrams |
+
+For detailed provenance, follow each guide’s links to source files and recovery evidence.

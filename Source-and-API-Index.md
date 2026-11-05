@@ -13,10 +13,10 @@ Use this index to navigate evidence and implementation. A reflected declaration,
 
 The local backend can enumerate its route and MCP command tables with `python3 -I porting/server/backend.py --routes` and `--commands`. See each route's evidence label before assuming original-client parity.
 
-## Guides and archive
+## Guides
 
 - [Source layout and reconstruction](Source-layout-and-reconstruction)
 - [API navigation and conventions](API-navigation-and-conventions)
 - [Maps and world](Maps-and-world)
 - [Wind interfaces and lifecycle](Wind-interfaces-and-lifecycle)
-- [Documentation archive](Documentation-Index)
+- [Documentation](Documentation-Index)
