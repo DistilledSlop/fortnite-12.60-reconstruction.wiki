@@ -29,7 +29,7 @@ The README records focused successes such as loading selected cooked content and
 
 ## Related project and tooling
 
-[FNGameProj](https://github.com/FortniteModdingHub/FNGameProj) is a 14.30 modding project inspected at commit `e811487c`. Its README credits UE4SS UHT dumping and UE4GameProjectGenerator. It provides useful module, plugin, reflected-signature, and configuration examples. The inspected wind, structural support, frontend, and CommonUI methods are mostly empty or return default values, so they are not recovered implementations to transplant into the 12.60 project. Its engine association is a local GUID; the README does not establish an exact matching engine revision.
+The research checkout at `/opt/fortnite/Fortnite14Research` comes from upstream [FNGameProj](https://github.com/FortniteModdingHub/FNGameProj), a 14.30 modding project inspected at commit `e811487c`. This checkout is reference material; the main reconstruction remains `/opt/fortnite/FortniteClient-12.60-CL-13477524`. Its README credits UE4SS UHT dumping and UE4GameProjectGenerator. It provides useful module, plugin, reflected-signature, and configuration examples. The inspected wind, structural support, frontend, and CommonUI methods are mostly empty or return default values, so they are not recovered implementations to transplant into the 12.60 project. Its engine association is a local GUID; the README does not establish an exact matching engine revision.
 
 | Tool | Potential use here | Boundary |
 |---|---|---|
@@ -37,4 +37,4 @@ The README records focused successes such as loading selected cooked content and
 | [UE4GameProjectGenerator](https://github.com/Buckminsterfullerene02/UE4GameProjectGenerator) | Compare project, module, and plugin scaffolding with the existing generator. | Generated class scaffolding does not restore function implementations or make cooked assets editable. |
 | [UEAssetToolkit-Fixes](https://github.com/Buckminsterfullerene02/UEAssetToolkit-Fixes) | Investigate asset dumping and editor asset generation as a complement to mesh/material recovery. | Engine, game, and asset-type compatibility is unverified; the author documents substantial manual work. |
 
-Use 14.30 declarations and configuration as leads. Confirm layouts, defaults, and behavior against the supplied 12.60 reference before adopting them. FNGameProj's included content is not evidence that the original maps or frontend are fully reconstructed.
+Use 14.30 declarations and configuration as leads. Confirm layouts, defaults, and behavior against the supplied 12.60 reference before adopting them. The research checkout’s included content is not evidence that the original maps or frontend are fully reconstructed.
