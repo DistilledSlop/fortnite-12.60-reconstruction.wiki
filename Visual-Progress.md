@@ -1,5 +1,16 @@
 # Reconstruction screenshots
 
+The latest captures show the reconstructed Unreal Engine project as it currently runs. Rough rendering and missing world detail are visible.
+
+## Apollo after a local server join — November 5, 2026
+
+![Current reconstruction: Apollo terrain after joining a local server](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-network-current.png)
+
+The freshly built Linux client joined the reconstructed dedicated server and rendered this Apollo terrain view using software Vulkan. The landscape, sky and distant water are visible; terrain materials and world objects remain unfinished. This is a current checkpoint, not an after-image of a completed original-material restoration or evidence of native streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-network-current.provenance.json).
+
+<details>
+<summary>Earlier captures for comparison</summary>
+
 Fresh captures from the reconstructed Unreal Engine project. Rough rendering is shown as it currently appears.
 
 ## Root layout — November 5, 2026
@@ -35,3 +46,5 @@ The cooked SignInWidget now attaches and renders after restoring the original Ep
 Client build from source revision `e0ad5c03352e137a8b9b4bfa6f25bca984dd704b` passed. The earlier material-loading crash is resolved for this captured widget; see the shared [capture provenance](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/provenance.json).
 
 The old October Apollo captures and images in `porting/generated/shots` are excluded from this gallery. See [Project status](Project-Status) for implementation estimates and runtime acceptance milestones.
+
+</details>
