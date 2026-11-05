@@ -2,7 +2,7 @@
 
 - [Home](Home)
 - [Project status](Project-Status)
-- [Visual progress](Visual-Progress)
+- [Reconstruction screenshots](Visual-Progress)
 - [Setup and workflow](Setup-and-Workflow)
 - [Architecture](Architecture)
 - [Source and API index](Source-and-API-Index)

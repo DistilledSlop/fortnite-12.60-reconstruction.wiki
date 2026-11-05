@@ -12,7 +12,7 @@ The wiki explains the project and recovered source by subsystem. Detailed functi
 | [Source and API index](Source-and-API-Index) | Code and subsystem entry points |
 | [Maps and world](Maps-and-world) | Apollo, terrain, streaming, and world systems |
 | [Wind interfaces and lifecycle](Wind-interfaces-and-lifecycle) | Wind APIs, data, and integration |
-| [Visual progress](Visual-Progress) | Dashboard and labeled architecture diagrams |
+| [Reconstruction screenshots](Visual-Progress) | Current game captures and visible limitations; no current captures published yet |
 
 For detailed provenance, follow each guide’s links to source files and recovery evidence.
 

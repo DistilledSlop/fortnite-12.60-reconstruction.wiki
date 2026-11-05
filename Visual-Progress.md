@@ -1,21 +1,11 @@
-# Visual progress
+# Reconstruction screenshots
 
-The tracked dashboard shows estimated reconstruction effort, not visual fidelity or playable completion. Its current image may change as the repository dashboard is refreshed.
+This page is for screenshots taken from the reconstructed Unreal Engine project: menus, lobby, maps, and gameplay.
 
-![Effort-weighted progress treemap](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/raw/main/docs/progress.svg)
+**No current reconstruction screenshots are published here yet.** The previous progress chart and workflow diagram have been removed. Source recovery and dashboard percentages do not establish what the reconstructed game currently displays.
 
-At snapshot `888d5a72`, Maps and World was estimated at 13.9%; all four runtime milestones were open. [Read the status and evidence limits](Project-Status).
+The old October Apollo captures are not evidence of the current reconstruction. Images in `porting/generated/shots` are from the original game and are excluded from this gallery.
 
-## Map and world workflow
+New images must come from a fresh reconstruction run and identify the capture date, source revision, build revision, scene, and visible limitations. A screenshot from an older executable must not be presented as showing newer source changes. If the current build cannot reach a menu or map, that blocker belongs alongside the capture attempt.
 
-```mermaid
-flowchart LR
-  P[Supplied 12.60 map packages] --> E[Local extraction and compatibility analysis]
-  E --> M[Apollo persistent map and streamed levels]
-  E --> T[Converted terrain tile probes]
-  M --> R[UE runtime loading and join probes]
-  T --> R
-  R -. remaining work .-> V[Original world, gameplay and visual fidelity]
-```
-
-This is a workflow diagram, not a screenshot or proof of a finished island. Historical probes loaded the Apollo persistent map and converted terrain in limited local scenarios; original streamed levels, full gameplay and visual parity remain unverified. See [Maps and world](Maps-and-world) and the [map compatibility evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/map_compatibility.md).
+See [Project status](Project-Status) for implementation estimates and runtime acceptance milestones.
