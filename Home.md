@@ -14,3 +14,4 @@ The treemap is the repository's tracked, generated progress visualization. Its c
 - [Project status and milestones](Project-Status)
 
 The project repository contains new reconstruction code and documentation. Supplied game data, the engine checkout, extracted assets, build artifacts and keys remain outside Git.
+- [Documentation archive](Documentation-Index) — source documents grouped by domain, with historical handoffs kept separately.

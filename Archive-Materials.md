@@ -1,0 +1,26 @@
+# Materials archive
+
+Tracked source documentation at snapshot `888d5a72`. Pages preserve their original text and link to its source.
+
+- [Bounded regular-Texture Keybind ingress](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6b657962696e645f726567756c61725f746578747572655f696e67726573732e6d64) — `porting/material_pipeline/keybind_regular_texture_ingress.md`
+- [ComicBubble ingress exporter](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6578706f72745f636f6d6963627562626c655f696e67726573732e6d64) — `porting/material_pipeline/export_comicbubble_ingress.md`
+- [Frontend numeric material batch](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f46524f4e54454e445f4e554d455249435f42415443482e6d64) — `porting/material_pipeline/FRONTEND_NUMERIC_BATCH.md`
+- [Original cooked shader recovery](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f524541444d452e6d64) — `porting/material_pipeline/README.md`
+- [Original CurveAtlasRowParameter texture references](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6f726967696e616c5f63757276655f61746c61735f7265666572656e63652e6d64) — `porting/material_pipeline/original_curve_atlas_reference.md`
+- [Original FadedFlogo material ingress evidence](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f66616465645f666c6f676f5f696e67726573735f65766964656e63652e6d64) — `porting/material_pipeline/faded_flogo_ingress_evidence.md`
+- [Original Google login-icon material](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f474f4f474c455f544558545552452e6d64) — `porting/material_pipeline/GOOGLE_TEXTURE.md`
+- [Original hollow progress material ingress evidence](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f686f6c6c6f775f70726f67726573735f696e67726573735f65766964656e63652e6d64) — `porting/material_pipeline/hollow_progress_ingress_evidence.md`
+- [Original material ingress](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f55455f4d4154455249414c5f494e47524553532e6d64) — `porting/material_pipeline/UE_MATERIAL_INGRESS.md`
+- [Original Max and Saturate uniform expressions](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6f726967696e616c5f6d61785f73617475726174652e6d64) — `porting/material_pipeline/original_max_saturate.md`
+- [Original Media button material ingress evidence](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6d656469615f627574746f6e5f696e67726573735f65766964656e63652e6d64) — `porting/material_pipeline/media_button_ingress_evidence.md`
+- [Original Paper2D translucent material: recovered pixel semantics](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f706170657232645f7368616465725f73656d616e746963732e6d64) — `porting/material_pipeline/paper2d_shader_semantics.md`
+- [Original Slate shaders into the local UE 4.25 runtime](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f55455f4252494447452e6d64) — `porting/material_pipeline/UE_BRIDGE.md`
+- [Original Social curve-atlas defaults](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f736f6369616c5f61746c61735f64656661756c74735f65766964656e63652e6d64) — `porting/material_pipeline/social_atlas_defaults_evidence.md`
+- [Original Social user border source evidence](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f736f6369616c5f626f726465725f736f757263655f65766964656e63652e6d64) — `porting/material_pipeline/social_border_source_evidence.md`
+- [Original Texture and TextureProperty serialization](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6f726967696e616c5f746578747572655f65787072657373696f6e2e6d64) — `porting/material_pipeline/original_texture_expression.md`
+- [Original texture index context and reference-array rebuild](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6f726967696e616c5f746578747572655f636f6e746578742e6d64) — `porting/material_pipeline/original_texture_context.md`
+- [Original TextureProperty direct-vector caller](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f746578747572655f70726f70657274795f63616c6c65725f65766964656e63652e6d64) — `porting/material_pipeline/texture_property_caller_evidence.md`
+- [Original View byte 2264 is GameTime](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f766965775f6f726967696e616c5f6964656e746974792e6d64) — `porting/material_pipeline/view_original_identity.md`
+- [Paper2D source instance legacy overrides](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f706170657232645f6c65676163795f6f766572726964655f65766964656e63652e6d64) — `porting/material_pipeline/paper2d_legacy_override_evidence.md`
+- [Source-derived Social border dynamic texture-size fixture](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f736f6369616c5f626f726465725f696e67726573735f65766964656e63652e6d64) — `porting/material_pipeline/social_border_ingress_evidence.md`
+- [TrackingLlama offline ingress](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6578706f72745f747261636b696e675f6c6c616d615f696e67726573732e6d64) — `porting/material_pipeline/export_tracking_llama_ingress.md`

@@ -12,3 +12,11 @@ Use this index to navigate evidence and implementation. A reflected declaration,
 | World and content | [Map compatibility](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/map_compatibility.md), [streamed levels](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/streamed_levels_inventory.md), [materials](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/material_pipeline) | Map loading, content conversion and rendering evidence. |
 
 The local backend can enumerate its route and MCP command tables with `python3 -I porting/server/backend.py --routes` and `--commands`. See each route's evidence label before assuming original-client parity.
+
+## Guides and archive
+
+- [Source layout and reconstruction](Source-layout-and-reconstruction)
+- [API navigation and conventions](API-navigation-and-conventions)
+- [Maps and world](Maps-and-world)
+- [Wind interfaces and lifecycle](Wind-interfaces-and-lifecycle)
+- [Documentation archive](Documentation-Index)

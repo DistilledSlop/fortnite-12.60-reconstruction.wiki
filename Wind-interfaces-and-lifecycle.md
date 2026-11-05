@@ -1,0 +1,19 @@
+# Wind interfaces and lifecycle
+
+Wind source recovery centers on `AFortWindManager`, `AFortWorldManager`, wind impulse structs and building responders. The [canonical behavior manifest](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/behavior/MANIFEST.json) identifies the integrated entries and their individual snippet paths. These are source-level reconstructions: build, runtime, and visual verification must be established separately.
+
+## Interfaces and recovered helpers
+
+| Area | Representative entries | Purpose and boundary |
+| --- | --- | --- |
+| Global state | `OnRep_InitialGlobalWind`, `NativeSetGlobalWind`, `GetGlobalWindIntensityAndDirection`, `GetWindManager` | Replication callback restores global wind state; queries expose intensity/direction and resolve the manager via game state. See [global wind source](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/888d5a72/porting/behavior/maps_wind_runtime) and [queries](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/888d5a72/porting/behavior/maps_wind_queries_runtime). |
+| Impulses | `AddWindImpulse`, `SetWindImpulse`, `RemoveWindImpulse`, `HasWindImpulse`, make/break functions | Radius and cylinder data, handles and mutations; exact signatures and struct types are in the manifest. See [impulse source](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/888d5a72/porting/behavior/maps_wind_impulse_runtime) and [mutation evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/behavior/maps_wind_radius_mutation_runtime/evidence.md). |
+| Responders | `NativeBuildWindResponder`, `NativeRegisterWindResponder`, `NativeDiscoverWindResponders` | Building construction, registration and discovery have source entries. The [registration evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/behavior/maps_wind_registration_runtime/evidence.md) records bounds, spatial storage and discovery behavior. |
+| Materials and proximity | `NativeGetOrCreateMID`, `NativeSetupAnimatingMaterials`, `NativeRefreshNearbyCache` | Helpers recover portions of material setup and nearby responder processing; inspect their individual evidence before asserting a complete update path. |
+| Delta and audio | `NativeAdvanceWindDelta`, `NativeStartQueuedWindDelta`, `NativeUpdateWindAudio` | Queue matching and event dispatch are described in [queue evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/behavior/maps_wind_delta_queue_runtime/evidence.md); [audio source](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/behavior/maps_wind_audio_implementation_runtime/AFortWindManager_NativeUpdateWindAudio.inc) provides the recovered helper. |
+
+## Lifecycle status
+
+The global-wind callback is a recovered replication entry point. Discovery scans active `BuildingSMActor` instances under the wind and dedicated-server gates and registers responders requiring wind material parameters. The queue helper matches queued deltas to cylinder handles and dispatches a Blueprint event; unmatched entries are removed with swap semantics, so queue order is not preserved. These descriptions are evidence about individual bodies, not a guarantee that the original execution chain runs end to end.
+
+The [registration evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/behavior/maps_wind_registration_runtime/evidence.md) explicitly says the original initializer and `TickActor` override have not been installed. Source recovery alone carries no runtime or visual milestone credit. The audio helper also requires build and runtime validation. Check the latest handoff and reports before making a newer claim.
