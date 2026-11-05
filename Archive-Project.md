@@ -1,6 +1,6 @@
 # Project and other evidence archive
 
-Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `9880716d`. Pages preserve their original text and link to its source.
 
 - [Apollo streamed levels inventory](Archive--706f7274696e672f73747265616d65645f6c6576656c735f696e76656e746f72792e6d64) — `porting/streamed_levels_inventory.md`
 - [Bounded static-mesh export](Archive--706f7274696e672f61737365745f706970656c696e652f524541444d452e6d64) — `porting/asset_pipeline/README.md`
@@ -11,7 +11,7 @@ Tracked source documentation at snapshot `a49c79bd`. Pages preserve their origin
 - [Evidence trail and assumptions (effort review)](Archive--706f7274696e672f70726f67726573732f6566666f72745f7265766965772f72657365617263682f65766964656e63655f6e6f7465732e6d64) — `porting/progress/effort_review/research/evidence_notes.md`
 - [Fortnite 12.60 Linux reconstruction](Archive--706f7274696e672f524541444d452e6d64) — `porting/README.md`
 - [Fortnite 12.60 static mesh conversion](Archive--706f7274696e672f6d6573685f636f6e76657273696f6e2e6d64) — `porting/mesh_conversion.md`
-- [Fortnite 12.60 → Linux](Archive--524541444d452e6d64) — `README.md`
+- [Fortnite Chapter 2 Season 2 → Unreal Engine Project](Archive--524541444d452e6d64) — `README.md`
 - [Frontend/lobby UI and audio census](Archive--706f7274696e672f75695f617564696f5f63656e7375732e6d64) — `porting/ui_audio_census.md`
 - [Full raw extraction status](Archive--706f7274696e672f65787472616374696f6e5f7374617475732e6d64) — `porting/extraction_status.md`
 - [History tab — usability analysis](Archive--706f7274696e672f70726f67726573732f6566666f72745f7265766965772f7265706f7274732f686973746f72795f7461625f75782e6d64) — `porting/progress/effort_review/reports/history_tab_ux.md`

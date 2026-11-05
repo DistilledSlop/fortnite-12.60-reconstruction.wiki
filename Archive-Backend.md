@@ -1,6 +1,6 @@
 # Backend and server archive
 
-Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `9880716d`. Pages preserve their original text and link to its source.
 
 - [Backend evidence table](Archive--706f7274696e672f7365727665722f45564944454e43452e6d64) — `porting/server/EVIDENCE.md`
 - [Client service surface observed so far](Archive--706f7274696e672f7365727665725f737572666163652e6d64) — `porting/server_surface.md`

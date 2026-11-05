@@ -1,6 +1,6 @@
 # Frontend archive
 
-Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `9880716d`. Pages preserve their original text and link to its source.
 
 - [+0x304 (bNativeInActivationStack) writers and activation-stack pieces](Archive--706f7274696e672f66726f6e74656e642f70616e656c5f706f705f737461636b5f72756e74696d652f575249544552532e6d64) — `porting/frontend/panel_pop_stack_runtime/WRITERS.md`
 - [141ed81a0: restart platform call (bool, byte)](Archive--706f7274696e672f66726f6e74656e642f636f6e6669726d6174696f6e5f636c69636b5f72756e74696d652f524553544152545f43414c4c2e6d64) — `porting/frontend/confirmation_click_runtime/RESTART_CALL.md`

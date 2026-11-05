@@ -1,6 +1,6 @@
 # Behavior evidence archive
 
-Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `9880716d`. Pages preserve their original text and link to its source.
 
 - [Additional ignored-parameter recovery](Archive--706f7274696e672f6265686176696f722f62756c6b5f69676e6f7265645f65787472615f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_ignored_extra_runtime/README.md`
 - [Additional single-parameter native event stubs](Archive--706f7274696e672f6265686176696f722f62756c6b5f706172616d657465725f6576656e745f65787472615f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_parameter_event_extra_runtime/README.md`

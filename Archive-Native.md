@@ -1,6 +1,6 @@
 # Native and source archive
 
-Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `9880716d`. Pages preserve their original text and link to its source.
 
 - [Binary analysis of the shipping client exe](Archive--706f7274696e672f62696e6172795f616e616c797369732e6d64) — `porting/binary_analysis.md`
 - [Class checksum report](Archive--706f7274696e672f636c6173735f636865636b73756d5f7265706f72742e6d64) — `porting/class_checksum_report.md`
