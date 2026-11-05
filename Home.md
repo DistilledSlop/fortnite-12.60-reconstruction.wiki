@@ -1,0 +1,16 @@
+# Fortnite 12.60 reconstruction
+
+This project reconstructs the Fortnite 12.60 client (CL 13477524) as a Linux Unreal Engine 4.25 project, along with a dedicated server and local backend. The supplied original client is the reference for behavior; the goal is login, lobby, matchmaking and a complete match with audio and visuals verified end to end.
+
+**Status:** work in progress. All four runtime milestones remain open. The dashboard snapshot at `888d5a72` estimates overall effort at 29.1% and Maps and World at 13.9%; these are estimates, not playable completion. See [Project status](Project-Status).
+
+![Effort-weighted progress treemap](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/raw/main/docs/progress.svg)
+
+The treemap is the repository's tracked, generated progress visualization. Its current version may advance independently of the snapshot above. [Open dashboard source and data](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/docs).
+
+- [Setup and local workflow](Setup-and-Workflow)
+- [Architecture and recovery pipeline](Architecture)
+- [Recovered source and API index](Source-and-API-Index)
+- [Project status and milestones](Project-Status)
+
+The project repository contains new reconstruction code and documentation. Supplied game data, the engine checkout, extracted assets, build artifacts and keys remain outside Git.

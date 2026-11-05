@@ -1,0 +1,7 @@
+# Setup and local workflow
+
+This is a research reconstruction, not a turnkey playable release. It requires a separately obtained UE 4.25 source checkout and supplied 12.60 client inputs. Those inputs, keys, extracted content and generated build products stay outside Git. The repository's scripts and historical notes assume a particular local filesystem; adapt paths to the checkout and review current engine compatibility patches before building.
+
+The native project is `porting/native/FortniteLinux.uproject`. Its [build harness documentation](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/native/README.md) gives historical client, editor, cook and staging commands. Treat individual probe results and counts there as dated evidence, and consult current project status before running a build. Generated native classes should be changed through their generator inputs rather than hand-edited.
+
+The [local backend documentation](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server/README.md) lists service commands and tests. It is a local stand-in, distinct from the UE dedicated server; local username selection is not identity verification. The repository [progress documentation](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/progress/README.md) describes generating and interpreting the dashboard.
