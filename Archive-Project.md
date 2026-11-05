@@ -1,6 +1,6 @@
 # Project and other evidence archive
 
-Tracked source documentation at snapshot `888d5a72`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
 
 - [Apollo streamed levels inventory](Archive--706f7274696e672f73747265616d65645f6c6576656c735f696e76656e746f72792e6d64) — `porting/streamed_levels_inventory.md`
 - [Bounded static-mesh export](Archive--706f7274696e672f61737365745f706970656c696e652f524541444d452e6d64) — `porting/asset_pipeline/README.md`

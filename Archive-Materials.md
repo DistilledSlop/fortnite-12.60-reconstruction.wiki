@@ -1,6 +1,6 @@
 # Materials archive
 
-Tracked source documentation at snapshot `888d5a72`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
 
 - [Bounded regular-Texture Keybind ingress](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6b657962696e645f726567756c61725f746578747572655f696e67726573732e6d64) — `porting/material_pipeline/keybind_regular_texture_ingress.md`
 - [ComicBubble ingress exporter](Archive--706f7274696e672f6d6174657269616c5f706970656c696e652f6578706f72745f636f6d6963627562626c655f696e67726573732e6d64) — `porting/material_pipeline/export_comicbubble_ingress.md`

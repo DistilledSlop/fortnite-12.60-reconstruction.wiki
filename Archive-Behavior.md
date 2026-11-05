@@ -1,6 +1,6 @@
 # Behavior evidence archive
 
-Tracked source documentation at snapshot `888d5a72`. Pages preserve their original text and link to its source.
+Tracked source documentation at snapshot `a49c79bd`. Pages preserve their original text and link to its source.
 
 - [Additional ignored-parameter recovery](Archive--706f7274696e672f6265686176696f722f62756c6b5f69676e6f7265645f65787472615f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_ignored_extra_runtime/README.md`
 - [Additional single-parameter native event stubs](Archive--706f7274696e672f6265686176696f722f62756c6b5f706172616d657465725f6576656e745f65787472615f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_parameter_event_extra_runtime/README.md`
@@ -144,6 +144,7 @@ Tracked source documentation at snapshot `888d5a72`. Pages preserve their origin
 - [Root review: incomplete source draft](Archive--706f7274696e672f6265686176696f722f70726f66696c655f726573657438315f72756e74696d652f5245564945572e6d64) — `porting/behavior/profile_reset81_runtime/REVIEW.md`
 - [Runtime option CDO query proposals](Archive--706f7274696e672f6265686176696f722f62756c6b5f72756e74696d655f6f7074696f6e5f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_runtime_option_runtime/README.md`
 - [Same-class direct wrapper alias inventory](Archive--706f7274696e672f6265686176696f722f62756c6b5f73616d655f636c6173735f616c6961735f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_same_class_alias_runtime/README.md`
+- [Sampling effects and update ordering](Archive--706f7274696e672f6265686176696f722f6d6170735f77696e645f73616d706c696e675f656666656374735f72756e74696d652f65766964656e63652e6d64) — `porting/behavior/maps_wind_sampling_effects_runtime/evidence.md`
 - [Shared empty native exec recovery](Archive--706f7274696e672f6265686176696f722f62756c6b5f656d7074795f657865635f72756e74696d652f524541444d452e6d64) — `porting/behavior/bulk_empty_exec_runtime/README.md`
 - [Shared native gameplay tag initialization](Archive--706f7274696e672f6265686176696f722f6e61746976655f67616d65706c61795f746167735f72756e74696d652f524541444d452e6d64) — `porting/behavior/native_gameplay_tags_runtime/README.md`
 - [Shared native load diagnostic support](Archive--706f7274696e672f6265686176696f722f61737365745f646961676e6f737469635f737570706f72745f72756e74696d652f524541444d452e6d64) — `porting/behavior/asset_diagnostic_support_runtime/README.md`
