@@ -1,0 +1,25 @@
+# Backend and local services
+
+The project reconstructs Fortnite Chapter 2 Season 2 as an Unreal Engine project; the supplied 12.60 Windows client is a reference used in the current development environment. The Python backend is a local stand-in for service calls, separate from the native UE dedicated server. It is not the original production service or a complete gameplay server. See the [backend guide](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/server/README.md) and [observed client service surface](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/server_surface.md).
+
+## Run and inspect
+
+From the repository root, with Python 3:
+
+```sh
+python3 -I porting/server/probe_server.py --stub --port 8080
+python3 -I porting/server/backend.py --routes
+python3 -I porting/server/backend.py --commands
+python3 -I porting/server/test_services.py
+python3 -I porting/server/smoke_matchmaking.py
+```
+
+The first command serves the local dispatcher. Optional `--state-dir DIR` stores local state; `--cloudstorage-dir DIR` supplies system files. The route and MCP command listings include evidence labels; use the [endpoint evidence table](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/server/EVIDENCE.md) to distinguish observed behavior from guesses. The test suite exercises HTTP routes, while the matchmaking smoke test covers a service sequence; neither establishes gameplay parity.
+
+`backend.py` dispatches to OAuth, accounts, profiles, parties, content, cloud storage and matchmaking services. MCP profile commands are revisioned and run atomically; frontend answers such as friends and billing include explicitly guessed stubs. The HTTP stand-in is not XMPP or the UE game-session implementation. A native client/server probe reached UE login and join on `FortniteEmptyDedicated`, a narrower result than full Fortnite networking or gameplay. [Service inventory and probe results](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/server_surface.md).
+
+## Local identity and requests
+
+The local service selects an account by username without a password, entitlement check or anti-cheat. `POST /account/api/oauth/token` accepts form fields `grant_type=local_username` and `username=<name>`; the exchange-code transport also accepts `grant_type=exchange_code` with `exchange_code=local-username:<name>`. Names are trimmed, must be 1–64 printable characters, and are matched case-insensitively. The same name selects the same local identity; separate names have separate profiles and cloud files. Persistence across service restarts requires configured state storage. This is local identity selection, not identity verification. [Account implementation](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/server/account_service.py), [OAuth implementation](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/server/oauth_service.py).
+
+The original-client analysis harness can select an identity with `porting/run_original_client.sh --username "Name"`; the original executable may still stop at its launcher entitlement gate. A captured mock-service sequence includes client credentials, version check, exchange-code login, account lookup, `tryPlayOnPlatform`, lightswitch, profile `QueryProfile` and keychain. These observations do not establish a complete startup sequence or a successful rebuilt-client login. The handwritten frontend account integration and its limitations are described in [Frontend and account flow](Frontend-and-account-flow).

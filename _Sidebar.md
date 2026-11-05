@@ -12,3 +12,6 @@
 - [API conventions](API-navigation-and-conventions)
 - [Maps and world](Maps-and-world)
 - [Wind interfaces](Wind-interfaces-and-lifecycle)
+- [Backend and local services](Backend-and-local-services)
+- [Frontend and account flow](Frontend-and-account-flow)
+- [Assets and materials](Assets-and-materials)

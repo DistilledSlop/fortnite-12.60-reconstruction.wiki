@@ -20,3 +20,6 @@ The local backend can enumerate its route and MCP command tables with `python3 -
 - [Maps and world](Maps-and-world)
 - [Wind interfaces and lifecycle](Wind-interfaces-and-lifecycle)
 - [Documentation](Documentation-Index)
+- [Backend and local services](Backend-and-local-services)
+- [Frontend and account flow](Frontend-and-account-flow)
+- [Assets and materials](Assets-and-materials)

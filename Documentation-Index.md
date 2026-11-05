@@ -15,3 +15,9 @@ The wiki explains the project and recovered source by subsystem. Detailed functi
 | [Visual progress](Visual-Progress) | Dashboard and labeled architecture diagrams |
 
 For detailed provenance, follow each guide’s links to source files and recovery evidence.
+
+- [Backend and local services](Backend-and-local-services)
+
+- [Frontend and account flow](Frontend-and-account-flow)
+
+- [Assets and materials](Assets-and-materials)
