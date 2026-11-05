@@ -1,6 +1,6 @@
-# Fortnite 12.60 reconstruction
+# Fortnite Chapter 2 Season 2 → Unreal Engine Project
 
-This project reconstructs the Fortnite 12.60 client (CL 13477524) as a Linux Unreal Engine 4.25 project, along with a dedicated server and local backend. The supplied original client is the reference for behavior; the goal is login, lobby, matchmaking and a complete match with audio and visuals verified end to end.
+This project reconstructs Fortnite Chapter 2 Season 2 as an Unreal Engine project, with a dedicated server and local backend. The supplied 12.60 client (CL 13477524) is the behavioral reference; Linux is the current implementation target. The goal is login, lobby, matchmaking and a complete match with audio and visuals verified end to end.
 
 **Status:** work in progress. All four runtime milestones remain open. The dashboard snapshot at `888d5a72` estimates overall effort at 29.1% and Maps and World at 13.9%; these are estimates, not playable completion. See [Project status](Project-Status).
 
@@ -12,6 +12,7 @@ The treemap is the repository's tracked, generated progress visualization. Its c
 - [Architecture and recovery pipeline](Architecture)
 - [Recovered source and API index](Source-and-API-Index)
 - [Project status and milestones](Project-Status)
+- [Visual progress](Visual-Progress)
 
 The project repository contains new reconstruction code and documentation. Supplied game data, the engine checkout, extracted assets, build artifacts and keys remain outside Git.
 - [Documentation archive](Documentation-Index) — source documents grouped by domain, with historical handoffs kept separately.

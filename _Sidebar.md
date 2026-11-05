@@ -1,7 +1,8 @@
-**Fortnite 12.60 reconstruction**
+**Fortnite Chapter 2 Season 2 → Unreal Engine Project**
 
 - [Home](Home)
 - [Project status](Project-Status)
+- [Visual progress](Visual-Progress)
 - [Setup and workflow](Setup-and-Workflow)
 - [Architecture](Architecture)
 - [Source and API index](Source-and-API-Index)
