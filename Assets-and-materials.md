@@ -20,6 +20,12 @@ The original materials include cooked shader maps. `shader_archive.py` finds exa
 
 A bounded frontend selection translated 44 original DXBC shaders and passed Vulkan 1.0 validation, but 12 had compiler diagnostics in that checkpoint. Later material-specific experiments establish more than that offline translation for selected owners, not general frontend parity. See [shader recovery and translation](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/material_pipeline/README.md).
 
+## Apollo terrain material evidence
+
+The generated preview `M_CommonLandscape` is a different material from the original Apollo landscape material. For D4, surviving original package data identifies the landscape material instance chain, a weightmap and its Gravel, Asphalt, BiomeC and Mud channels. The original master has 32 surviving expression exports across 107 expression slots; its surviving layer blend and function calls do not establish the final blend, roughness, specular or normal outputs. Some original gravel texture references and coordinate scales survive, but their channel meanings and final output remain unproven.
+
+The original D4 material instance also retains a cooked shader resource. A partial decoder identifies its first runtime virtual texture uniforms but stops at an unsupported uniform expression; the remaining shader records and archive association are not validated. Linux landscape vertex factory and runtime virtual texture bindings are not implemented, and runtime loading and visual parity have not been verified. See the [original material evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/behavior/maps_terrain_material_runtime/apollo_d4_original_material_evidence.json).
+
 ## Runtime ingress and remaining work
 
 The [material ingress record](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/9880716d/porting/material_pipeline/UE_MATERIAL_INGRESS.md) separates historical checkpoints from later work. Selected original owners, including Locker and Donut, have bounded Linux Vulkan probes with shader-map attachment and controlled draws. For Donut, the recorded probe distinguishes the source default texture from the instance override and observes a changed readback; this is not an original-client pixel comparison. Preserve the source owner, inherited shader identity and pinned bundle identities when reproducing these tests.

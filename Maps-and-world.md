@@ -22,4 +22,8 @@ This is a navigation map, not a claim that all paths are connected or verified i
 - Apollo has entered play in a partial reconstruction and local client/server probes have joined it. Converted terrain meshes are a proxy; the original streamed levels and original gameplay remain incomplete. See [map compatibility](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/888d5a72/porting/map_compatibility.md).
 - The initial global-wind replication callback and a range of wind helpers have source entries. Their existence does not establish a functioning original initializer or tick path; see [[Wind interfaces and lifecycle]].
 
+## Bridge reconstruction boundary
+
+The [Bridge_014 recipe](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/maps/bridge014_recipe.py) resolves 21 static placements from original component reports, including support meshes proven through Blueprint defaults. Their transforms are in streamed-level coordinates; a consumer must apply the level streaming transform to place them in the persistent world. One foliage component remains pending because its instance transforms are absent from the actor report, and one HLOD proxy is excluded in favor of source geometry. The recipe does not restore foliage instances, actor gameplay, collisions or the streaming transform, and does not establish rendering parity.
+
 Progress metrics and screenshots should be read with their capture date, scope, and verification level. This page makes no visual-parity claim from source integration alone.
