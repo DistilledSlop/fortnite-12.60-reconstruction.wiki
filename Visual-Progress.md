@@ -8,6 +8,14 @@ The latest captures show the reconstructed Unreal Engine project as it currently
 
 The freshly built Linux client joined the reconstructed dedicated server and rendered this Apollo terrain view using software Vulkan. The landscape, sky and distant water are visible; terrain materials and world objects remain unfinished. This is a current checkpoint, not an after-image of a completed original-material restoration or evidence of native streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-network-current.provenance.json).
 
+## Fresh aerial views — November 5, 2026
+
+These standalone views use the same freshly built reconstructed client. The capture reports 61 converted terrain meshes. White tiles, shiny terrain, sparse objects and missing streaming packages remain; these images do not establish original material or streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-aerial-current.provenance.json).
+
+![Current angled aerial view of reconstructed Apollo](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-aerial-current.png)
+
+![Current overhead view of reconstructed Apollo](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-overhead-current.png)
+
 <details>
 <summary>Earlier captures for comparison</summary>
 
