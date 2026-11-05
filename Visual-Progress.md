@@ -10,7 +10,7 @@ The freshly built Linux client joined the reconstructed dedicated server and ren
 
 ## Fresh aerial views — November 5, 2026
 
-These standalone views use the same freshly built reconstructed client. The capture reports 61 converted terrain meshes. White tiles, shiny terrain, sparse objects and missing streaming packages remain; these images do not establish original material or streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-aerial-current.provenance.json).
+These standalone views use the same freshly built reconstructed client as the server-join ground view, but were captured from different camera positions in a separate session. They are not older or before-material-fix images. The capture reports 61 converted terrain meshes. White tiles, shiny terrain, sparse objects and missing streaming packages remain; these images do not establish original material or streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-aerial-current.provenance.json).
 
 ![Current angled aerial view of reconstructed Apollo](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-aerial-current.png)
 
