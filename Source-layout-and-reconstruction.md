@@ -26,3 +26,15 @@ flowchart LR
 Reflection supplies declarations and metadata, while hand-ported `.inc` bodies express recovered behavior. A successful generation or accepted splice establishes a source integration checkpoint; it does not by itself establish compilation, runtime execution, or visual fidelity. Generated and decompiled evidence may be ignored or external, so a source link can point to an evidence summary rather than the underlying capture.
 
 The README records focused successes such as loading selected cooked content and a local join on a reconstructed map. Those probes do not establish original Fortnite gameplay or a complete world. Consult the current handoff and progress dashboard for the newest checkpoint, rather than extrapolating from these examples.
+
+## Related project and tooling
+
+[FNGameProj](https://github.com/FortniteModdingHub/FNGameProj) is a 14.30 modding project inspected at commit `e811487c`. Its README credits UE4SS UHT dumping and UE4GameProjectGenerator. It provides useful module, plugin, reflected-signature, and configuration examples. The inspected wind, structural support, frontend, and CommonUI methods are mostly empty or return default values, so they are not recovered implementations to transplant into the 12.60 project. Its engine association is a local GUID; the README does not establish an exact matching engine revision.
+
+| Tool | Potential use here | Boundary |
+|---|---|---|
+| [UE4SS UHT dumper](https://github.com/UE4SS-RE/RE-UE4SS/blob/main/docs/guides/generating-uht-compatible-headers.md) | Independently compare reflected declarations and selected defaults from a compatible 12.60 runtime. | UE4.25+ support is documented; compatibility with this customized Fortnite shipping build needs verification. No native behavior recovery. |
+| [UE4GameProjectGenerator](https://github.com/Buckminsterfullerene02/UE4GameProjectGenerator) | Compare project, module, and plugin scaffolding with the existing generator. | Generated class scaffolding does not restore function implementations or make cooked assets editable. |
+| [UEAssetToolkit-Fixes](https://github.com/Buckminsterfullerene02/UEAssetToolkit-Fixes) | Investigate asset dumping and editor asset generation as a complement to mesh/material recovery. | Engine, game, and asset-type compatibility is unverified; the author documents substantial manual work. |
+
+Use 14.30 declarations and configuration as leads. Confirm layouts, defaults, and behavior against the supplied 12.60 reference before adopting them. FNGameProj's included content is not evidence that the original maps or frontend are fully reconstructed.
