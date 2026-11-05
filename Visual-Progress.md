@@ -26,6 +26,12 @@ Elevated view showing hills, coastline and unfinished terrain materials.
 
 Overhead view showing river shapes, terrain detail and the remaining white material patches.
 
-The separate sign-in widget capture currently crashes while loading a cooked material, before attachment. It has no screenshot yet.
+## Username sign-in widget — November 5, 2026
+
+![Reconstructed username sign-in widget with restored original Epic logo material](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/sign-in.png)
+
+The cooked SignInWidget now attaches and renders after restoring the original Epic logo texture material and its seven Slate shaders. This fresh capture shows the username-only field. Button text and emergency-notice layout remain unfinished; the background is black. This diagnostic attachment does not demonstrate account submission or a lobby transition.
+
+Client build from source revision `e0ad5c03352e137a8b9b4bfa6f25bca984dd704b` passed. The earlier material-loading crash is resolved for this captured widget; see the shared [capture provenance](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/provenance.json).
 
 The old October Apollo captures and images in `porting/generated/shots` are excluded from this gallery. See [Project status](Project-Status) for implementation estimates and runtime acceptance milestones.
