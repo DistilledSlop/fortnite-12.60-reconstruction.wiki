@@ -1,58 +1,29 @@
-# Reconstruction screenshots
+# Visual progress
 
-The latest captures show the reconstructed Unreal Engine project as it currently runs. Rough rendering and missing world detail are visible.
+Screenshots of the reconstructed Unreal Engine client as it currently runs. Rough rendering and missing detail are shown as captured; click a tile for full size. All images are 1280×720 software-Vulkan captures of the reconstructed client, never of the original game.
 
-## Apollo after a local server join — November 5, 2026
+## Where it stands
 
-![Current reconstruction: Apollo terrain after joining a local server](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-network-current.png)
+| | |
+|---|---|
+| **Latest runtime (Nov 9, 2026)** | The Frontend map (`/Game/Maps/Frontend`) loads and `FortGameModeFrontEnd` runs to *InProgress*; the client runs hundreds of frames without crashing. The login screen and main menu are **not rendered yet**, so there is no new screenshot to show: the frontend flow still needs its native overrides, and many materials are not yet converted. |
+| **Latest pictures** | Nov 5, 2026 (below). |
 
-The freshly built Linux client joined the reconstructed dedicated server and rendered this Apollo terrain view using software Vulkan. The landscape, sky and distant water are visible; terrain materials and world objects remain unfinished. This is a current checkpoint, not an after-image of a completed original-material restoration or evidence of native streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-network-current.provenance.json).
+![Implementation progress](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/progress.svg)
 
-## Fresh aerial views — November 5, 2026
+## Gallery
 
-These standalone views use the same freshly built reconstructed client as the server-join ground view, but were captured from different camera positions in a separate session. They are not older or before-material-fix images. The capture reports 61 converted terrain meshes. White tiles, shiny terrain, sparse objects and missing streaming packages remain; these images do not establish original material or streaming parity. [Capture details](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/apollo-aerial-current.provenance.json).
+<table>
+<tr><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/sign-in.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/sign-in.png" width="100%" alt="Username sign-in widget"></a><br><b>Username sign-in widget</b><br><sub>Nov 5 · Cooked SignInWidget renders with the restored Epic logo material.</sub></td><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/root-layout.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/root-layout.png" width="100%" alt="Root layout"></a><br><b>Root layout</b><br><sub>Nov 5 · Notification panels, text, icons and the voice-channel panel from the original UI assets.</sub></td><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-initial.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-initial.png" width="100%" alt="Terrain: ground level"></a><br><b>Terrain: ground level</b><br><sub>Nov 5 · Terrain and sky from the standalone preview.</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-opposite.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-opposite.png" width="100%" alt="Terrain: elevated"></a><br><b>Terrain: elevated</b><br><sub>Nov 5 · Hills and coastline; unfinished materials visible.</sub></td><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-overview.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-overview.png" width="100%" alt="Terrain: overhead"></a><br><b>Terrain: overhead</b><br><sub>Nov 5 · River shapes and remaining white material patches.</sub></td><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-network-current.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-network-current.png" width="100%" alt="Apollo after a server join"></a><br><b>Apollo after a server join</b><br><sub>Nov 5 · Joined the reconstructed dedicated server (software Vulkan).</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-aerial-current.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-aerial-current.png" width="100%" alt="Apollo: angled aerial"></a><br><b>Apollo: angled aerial</b><br><sub>Nov 5 · Fresh capture from a separate session.</sub></td><td width="33%" valign="top"><a href="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-overhead-current.png"><img src="https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-overhead-current.png" width="100%" alt="Apollo: overhead"></a><br><b>Apollo: overhead</b><br><sub>Nov 5 · Fresh capture from a separate session.</sub></td><td></td></tr>
+</table>
 
-![Current angled aerial view of reconstructed Apollo](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-aerial-current.png)
+## Milestones in pictures
 
-![Current overhead view of reconstructed Apollo](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/apollo-overhead-current.png)
+1. **UI widgets** – sign-in widget and root layout render from the original cooked UI assets.
+2. **Terrain** – Apollo terrain preview with all 61 staged meshes; materials still partly white.
+3. **Networked world** – the client joins the reconstructed dedicated server and renders Apollo (ground and aerial views).
+4. **Next** – Frontend map UI: login screen, then main menu.
 
-<details>
-<summary>Earlier captures for comparison</summary>
-
-Fresh captures from the reconstructed Unreal Engine project. Rough rendering is shown as it currently appears.
-
-## Root layout — November 5, 2026
-
-![Reconstructed Root layout with partially rendered notification panels](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/root-layout.png)
-
-The fresh Linux client renders notification panels, text, icons and the voice-channel panel from the original cooked UI assets through reconstructed project code. The panels overlap, input labels remain unresolved and most of the viewport is black. This diagnostic attachment does not establish a working lobby or username sign-in flow.
-
-Captured November 5, 2026 UTC at 1280×720 using software Vulkan. Client built from source revision `6d0f22d80d86c788a1df18cf2c5c4130505d83ac`; the client build passed. [Capture provenance](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/provenance.json).
-
-## Apollo terrain preview — November 5, 2026
-
-Fresh standalone captures from the same reconstructed client build. The runtime spawned all 61 staged terrain meshes. These shots show the terrain preview; buildings, vegetation and gameplay are missing, with visible white patches, seams and incomplete materials. They do not establish native landscape streaming parity. Both client and dedicated-server builds passed; these captures are standalone, not a network join test.
-
-![Ground-level terrain and sky](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-initial.png)
-
-Ground-level view of the terrain and sky.
-
-![Elevated view of reconstructed terrain](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-opposite.png)
-
-Elevated view showing hills, coastline and unfinished terrain materials.
-
-![Overhead terrain view showing material gaps](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/world-overview.png)
-
-Overhead view showing river shapes, terrain detail and the remaining white material patches.
-
-## Username sign-in widget — November 5, 2026
-
-![Reconstructed username sign-in widget with restored original Epic logo material](https://raw.githubusercontent.com/DistilledSlop/fortnite-12.60-reconstruction/main/docs/screenshots/2026-11-05/sign-in.png)
-
-The cooked SignInWidget now attaches and renders after restoring the original Epic logo texture material and its seven Slate shaders. This fresh capture shows the username-only field. Button text and emergency-notice layout remain unfinished; the background is black. This diagnostic attachment does not demonstrate account submission or a lobby transition.
-
-Client build from source revision `e0ad5c03352e137a8b9b4bfa6f25bca984dd704b` passed. The earlier material-loading crash is resolved for this captured widget; see the shared [capture provenance](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/docs/screenshots/2026-11-05/provenance.json).
-
-The old October Apollo captures and images in `porting/generated/shots` are excluded from this gallery. See [Project status](Project-Status) for implementation estimates and runtime acceptance milestones.
-
-</details>
+Capture provenance for each image is in [docs/screenshots](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/docs/screenshots/2026-11-05). See [Project status](Project-Status) for implementation estimates and acceptance milestones.
