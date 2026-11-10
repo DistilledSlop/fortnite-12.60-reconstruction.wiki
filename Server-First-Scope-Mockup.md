@@ -50,25 +50,33 @@ The saving is about **27% of the effort weight**. The dedicated server carries a
 
 ## Which native functions a server needs
 
-The dashboard's native-function leaf counts 14,391 reflected functions. Each one was classified by evidence rather than by name (method and scripts: [`porting/server_scope`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_scope), commit `893614eb`).
+The dashboard's native-function leaf counts 14,391 reflected functions. Each one was classified by evidence rather than by name (method and scripts: [`porting/server_scope`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_scope), commit `0d6263df`).
 
 | Tier | Functions | Share | Already ported | Basis |
 |---|---:|---:|---:|---|
 | **Required** | 1,301 | 9.0% | 461 (35%) | Called from Blueprint bytecode the server loads (932), `Server` RPCs the client can send (312), or called directly by those (57) |
 | **Likely** | 380 | 2.6% | 110 | Declared authority-only (312) or multicast (68) on a class the server instantiates |
-| **Not required** | 5,073 | 35.2% | 1,144 | Client-only by engine contract: UMG widgets, HUD, local-player subsystems, settings, cheat manager (3,931); `Client` RPCs (167); `BlueprintCosmetic` (130); client RepNotifies (845) |
-| **Undetermined** | 7,637 | 53.1% | 2,685 | No evidence either way: 3,302 in classes server content instantiates, 4,335 in classes no server content references |
+| **Not required** | 5,073 | 35.3% | 1,144 | Client-only by engine contract: UMG widgets, HUD, local-player subsystems, settings, cheat manager (3,931); `Client` RPCs (167); `BlueprintCosmetic` (130); client RepNotifies (845) |
+| **Probably not required** | 2,096 | 14.6% | 201 | Plain callable functions that no Blueprint in the game calls (1,064), or only Blueprints the server never loads call (1,032), with no native caller and no vtable or data pointer |
+| **Undetermined** | 5,541 | 38.5% | 2,484 | Referenced somewhere, or an event or delegate handler, with no evidence either way |
+
+How firm each tier is:
+
+- **Not required** is contractual. A dedicated server has no viewport, local player or Slate, so these classes are never created, and a `Client` RPC body runs on the client.
+- **Required** is hard evidence: a Blueprint the server loads calls the function, or the client can send the RPC. Blueprint imports over-approximate (a call may sit on a client-only branch), so a few of the 932 may be dead on the server.
+- **Probably not required** is weaker. The compiler may have inlined a native call, which leaves no reference. Events and delegate handlers are never placed here, because `ProcessEvent` reaches them by name. A function with no reference at all is far more likely dead than needed, but it is not proof.
+- **Undetermined** is what static analysis cannot close. Most dispatch in this binary is virtual or goes through `ProcessEvent`, and a direct-call graph of the runtime image added only 57 functions. A check that counted callers of each class's `StaticClass()` was tried and rejected, because about a third of known-live classes looked unreferenced.
 
 What this says:
 
-- **Provably unneeded is about 35%**, and it is contractual, not a guess. Of the bodies already ported, 1,144 are in that group.
-- **Provably needed is about 9%, plus 3% likely.** Only 461 of the 1,301 required functions are done.
-- **53% cannot be decided statically.** Most dispatch in the binary is virtual or goes through `ProcessEvent`, and the direct-call graph adds only 57 functions. Classes no server content references may still be spawned from native code. Treat this group as unknown, not as unneeded.
-- The server-first scope therefore sits between about 12% (required plus likely) and 65% (everything not provably client-only) of the native surface. My earlier 35–55% estimate came from class-name keywords and is superseded.
+- Of the 14,391 functions, **1,681 (11.7%) are required or likely**, **5,073 (35.3%) are provably not**, and another 2,096 (14.6%) are probably not.
+- The server-first need is therefore **between 12% and 50%** of the native surface if the probably-not group holds, and up to 65% if it does not. My earlier 35–55% estimate came from class-name keywords and is superseded.
+- 1,144 of the bodies already ported sit in the provably-not-required group, and a further 201 in the probably-not group. Only 461 of the 1,301 required functions are done.
+- Pruning effects, sound, HUD and UI packages from the content closure changes the required count by about 35 functions.
 
-**Evidence base.** Content closure from the Athena game mode, state, controller, pawn, Apollo map and solo/duo/squad playlists (29,026 packages after pruning effects, sound, HUD and UI), engine ancestry from the UE 4.25 source, UFunction flags from the recovered reflection, and a direct-call graph of the runtime image (860,000 edges). Pruning changes the required count by about 30 functions.
+**Evidence base.** Content closure from the Athena game mode, state, controller, pawn, Apollo map and solo/duo/squad playlists (29,026 packages after pruning), engine ancestry from the UE 4.25 source, UFunction flags from the recovered reflection, every cooked package's import table (452,598 packages), a direct-call graph of the runtime image (860,000 edges), and pointer references to function bodies in the data sections.
 
-**To settle the 53%:** log every UFunction the reconstructed server executes while the original client plays a match. That needs `net.original_join`, so the handshake fix is the gate for finishing this analysis.
+**To settle the remaining 38.5%:** log every UFunction the reconstructed server executes while the original client plays a match. That needs `net.original_join`, so the handshake fix is the gate for finishing this analysis.
 
 ## Caveats
 
