@@ -124,6 +124,41 @@ Findings from the recovery work so far:
 - **Confidence is uneven.** Thunks and small getters are mostly high confidence. Large helpers (hundreds of lines) were often read only one or two levels deep, so about a third of the proposals are low or medium confidence. A follow-up list in the repository README records each one.
 - **Match flow is not finished.** `JumpToSafeZonePhase`, `SafeZoneInsideChecks` (the storm damage and camping timer), `OnGamePhaseStepChanged` and the end-of-match functions in `AFortGameModeAthena` were hand-decoded for structure only, and their full bodies are still open.
 
+## Two limits of static recovery: stripped server logic and packed code (2026-11-10)
+
+Both come from the same fact: we are decompiling the **client** executable, and the dedicated server is a different build. Some of what a server needs is not in the client at all, or is in the client but unreadable.
+
+### 1. Stripped server logic
+
+Epic compiles server-only code out of the shipping client. What is left is the function skeleton (the Unreal exec thunk, the RPC validate, the parameter reads) with the real work replaced by a tiny shared stub.
+
+| Stub | Bytes | Behaviour | Seen |
+|---|---|---|---|
+| `0x140680300` | `xor eax,eax; ret` | returns null / 0 / false | 104 captured functions call it |
+| `0x1406801c0` | `ret 0` | does nothing | e.g. `TossSpecificItem`, base-class overrides |
+| `0x1406801e0` | `xor al,al; ret` | returns false | e.g. `CanRespawnFromDBNO` |
+| `0x1406801d0` | `mov al,1; ret` | returns true | shared RPC validate for most `Server*` RPCs |
+
+We confirmed `0x140680300` is genuinely three bytes in the runtime dump, not a dump artifact. So in the client build the spawn call inside `AFortAthenaSupplyDrop::SpawnPickupFromItemEntry` and inside `ServerCreateBuildingAndSpawnDeco` does nothing, and `ServerCreateBuildingActor`, `TossSpecificItem`, `ServerCraftSchematic`, `ServerAddSimulatedXp` and `ServerSubmitGameplayVote` have no visible effect.
+
+What it means for us: **the decompile gives the shape of these functions but not the behaviour.** The real behaviour (spawn the pickup, place the building, toss the item, grant XP) has to be written from game semantics, the data tables and what the original client shows, not recovered. Workers mark these `STRIPPED` in their evidence notes; at least four are tagged so far, and the inventory has not been swept for the rest (functions whose body bottoms out in one of the stubs above). Those bodies count as "proposed" in the numbers above, but a proposed stripped body is a placeholder, not a recovery.
+
+### 2. Packed second code section
+
+The runtime dump has a **second `.text` section** at `0x148d2c000` to `0x149e4d600` (about 17.9 MB, after `.reloc`). Code there does not decode: the first bytes of `0x1495a4a24` disassemble as `PUSH RDI; OR.LOCK [RSI+0x3202e1dd],ECX; RETF`, which is garbage. The bytes are encrypted, virtualised or not yet unpacked at the moment the dump was taken.
+
+Across the 1,098 captured exec thunks only three functions call into it, but two matter for battle royale:
+
+| Caller | Chain into the packed section | BR role |
+|---|---|---|
+| `AFortAthenaSupplyDrop::OnLootSpawned` | `0x14191d000` to `0x14998573a` to `0x14923284d` | what a supply drop contains and spawns |
+| `AFortPlayerPawn::BeginSkydiving` | `FUN_1495a4a24` | bus drop and skydive start |
+| `0x140c31764` | into `0x1495a4a24` | reached from `OnBeginParachuteMovement` |
+
+Our bodies for these treat the packed call as a no-op and are marked PACKED, low confidence. Three functions is small, but these are on the critical path of a match (drop from the bus, loot from supply drops).
+
+Ways to close it, in order of effort: (1) take a second runtime dump after the client has executed a skydive and a supply-drop loot spawn under Wine, when the section may be decrypted in memory; (2) rebuild the behaviour from game semantics (BeginSkydiving sets the movement mode and parachute state, which the surrounding unpacked code already shows); (3) treat the original dedicated-server binary as unavailable and record any remaining gaps as work, not as blockers.
+
 ## Caveats
 
 - Backend rows are the dashboard's existing `backend.*` leaves. Locker, wraps, emotes, V-Bucks and the shop live inside `backend.game_profile` and `backend.public_catalog`; the dashboard does not break them out yet, so this view cannot show their progress separately.
