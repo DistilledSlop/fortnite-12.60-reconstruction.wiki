@@ -14,7 +14,7 @@
 .leaf-label,.leaf-pct,.tm-head{fill:var(--tm-ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 .leaf-pct{font-weight:700}
 .grp-head{fill:var(--tm-group-label);font-weight:600;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-.grp-pct{fill:var(--tm-group-label);font-weight:400;opacity:.8}</style><rect class="tm-bg" x="0" y="0" width="1000" height="720"/><text x="12" y="28" font-size="20" font-weight="700" class="tm-head">Server-first scope (mock-up): overall 31.6% (effort-weighted)</text><text x="12" y="48" font-size="12" class="tm-head" font-weight="400">Same treemap as the port dashboard at commit 939a59a, with client-only components removed | 77 of 136 components</text><g transform="translate(0,60)"><rect class="tm-bg" x="0" y="0" width="1000" height="632"/>
+.grp-pct{fill:var(--tm-group-label);font-weight:400;opacity:.8}</style><rect class="tm-bg" x="0" y="0" width="1000" height="720"/><text x="12" y="28" font-size="20" font-weight="700" class="tm-head">Server-first scope (mock-up): overall 33.7% (effort-weighted)</text><text x="12" y="48" font-size="12" class="tm-head" font-weight="400">Same treemap as the port dashboard at commit 248d4be, with client-only components removed | 77 of 136 components</text><g transform="translate(0,60)"><rect class="tm-bg" x="0" y="0" width="1000" height="632"/>
 <g><title>Gameplay classes (/Script/FortniteGame)
 19.2% complete
 effort weight 645 | source: derived
@@ -30,11 +30,11 @@ effort weight 218 | source: derived
 <text class="grp-head" x="445.8" y="17.0" font-size="12">Asset pipeline<tspan class="grp-pct"> · 76%</tspan></text>
 </g>
 <g><title>Backend services (reconstructed server)
-46.3% complete
+60.2% complete
 effort weight 215 | source: derived
 </title>
 <rect class="tile-frame tm-grp0" x="722.3" y="1.0" width="276.7" height="329.7" rx="4"/>
-<text class="grp-head" x="728.3" y="17.0" font-size="12">Backend services<tspan class="grp-pct"> · 46%</tspan></text>
+<text class="grp-head" x="728.3" y="17.0" font-size="12">Backend services<tspan class="grp-pct"> · 60%</tspan></text>
 </g>
 <g><title>Network protocol and replication
 27.1% complete
@@ -524,11 +524,15 @@ effort weight 20 | source: git
 <rect class="tile-frame" x="827.8" y="25.0" width="82.6" height="88.4" rx="4"/>
 </g>
 <g><title>Matchmaking ticket, websocket and session behavior
-0.0% complete
+55.0% complete
 effort weight 20 | source: manual
 manual estimate (see rationale)</title>
 <rect class="tile-body" x="912.4" y="25.0" width="82.6" height="88.4" rx="4"/>
-<text class="leaf-pct" x="917.4" y="41.0" font-size="12">0.0%</text>
+<clipPath id="stm-c39"><rect x="912.42" y="25.00" width="82.58" height="88.40" rx="4"/></clipPath>
+<g clip-path="url(#stm-c39)"><rect class="tile-fill" x="912.42" y="64.78" width="82.58" height="48.62"/>
+<rect class="tile-edge" x="912.42" y="63.78" width="82.58" height="2"/>
+</g>
+<text class="leaf-pct" x="917.4" y="41.0" font-size="12">55%</text>
 <rect class="tile-frame" x="912.4" y="25.0" width="82.6" height="88.4" rx="4"/>
 </g>
 <g><title>Game v2 profile, world and chat routes — source references
@@ -558,11 +562,15 @@ ok Party or XMPP referenced in committed server code</title>
 <rect class="tile-frame" x="726.3" y="186.5" width="78.7" height="69.1" rx="4"/>
 </g>
 <g><title>Party, presence, social and XMPP behavior
-0.0% complete
+10.0% complete
 effort weight 15 | source: manual
 manual estimate (see rationale)</title>
 <rect class="tile-body" x="726.3" y="257.6" width="78.7" height="69.1" rx="4"/>
-<text class="leaf-pct" x="731.3" y="273.6" font-size="12">0.0%</text>
+<clipPath id="stm-c42"><rect x="726.33" y="257.60" width="78.66" height="69.10" rx="4"/></clipPath>
+<g clip-path="url(#stm-c42)"><rect class="tile-fill" x="726.33" y="319.79" width="78.66" height="6.91"/>
+<rect class="tile-edge" x="726.33" y="318.79" width="78.66" height="2"/>
+</g>
+<text class="leaf-pct" x="731.3" y="273.6" font-size="12">10%</text>
 <rect class="tile-frame" x="726.3" y="257.6" width="78.7" height="69.1" rx="4"/>
 </g>
 <g><title>OAuth and account routes — source references
@@ -577,11 +585,15 @@ effort weight 12.5 | source: git+local
 <rect class="tile-frame" x="807.0" y="115.4" width="61.3" height="73.5" rx="4"/>
 </g>
 <g><title>Local username and account behavior
-0.0% complete
+50.0% complete
 effort weight 12.5 | source: manual
 manual estimate (see rationale)</title>
 <rect class="tile-body" x="870.3" y="115.4" width="61.3" height="73.5" rx="4"/>
-<text class="leaf-pct" x="875.3" y="131.4" font-size="12">0.0%</text>
+<clipPath id="stm-c44"><rect x="870.33" y="115.40" width="61.34" height="73.46" rx="4"/></clipPath>
+<g clip-path="url(#stm-c44)"><rect class="tile-fill" x="870.33" y="152.13" width="61.34" height="36.73"/>
+<rect class="tile-edge" x="870.33" y="151.13" width="61.34" height="2"/>
+</g>
+<text class="leaf-pct" x="875.3" y="131.4" font-size="12">50%</text>
 <rect class="tile-frame" x="870.3" y="115.4" width="61.3" height="73.5" rx="4"/>
 </g>
 <g><title>Public catalog, payment and asset routes — source references
@@ -596,11 +608,15 @@ effort weight 12.5 | source: git
 <rect class="tile-frame" x="933.7" y="115.4" width="61.3" height="73.5" rx="4"/>
 </g>
 <g><title>Catalog, payment and asset service behavior
-0.0% complete
+45.0% complete
 effort weight 12.5 | source: manual
 manual estimate (see rationale)</title>
 <rect class="tile-body" x="807.0" y="190.9" width="60.4" height="74.6" rx="4"/>
-<text class="leaf-pct" x="812.0" y="206.9" font-size="12">0.0%</text>
+<clipPath id="stm-c46"><rect x="806.99" y="190.86" width="60.41" height="74.58" rx="4"/></clipPath>
+<g clip-path="url(#stm-c46)"><rect class="tile-fill" x="806.99" y="231.88" width="60.41" height="33.56"/>
+<rect class="tile-edge" x="806.99" y="230.88" width="60.41" height="2"/>
+</g>
+<text class="leaf-pct" x="812.0" y="206.9" font-size="12">45%</text>
 <rect class="tile-frame" x="807.0" y="190.9" width="60.4" height="74.6" rx="4"/>
 </g>
 <g><title>Stats, events, cloud storage and datarouter — source references
@@ -642,11 +658,15 @@ manual estimate (see rationale)</title>
 <rect class="tile-frame" x="869.4" y="243.3" width="62.9" height="42.2" rx="4"/>
 </g>
 <g><title>Profile, persistence, social and service behavior
-0.0% complete
+55.0% complete
 effort weight 7 | source: manual
 manual estimate (see rationale)</title>
 <rect class="tile-body" x="869.4" y="287.5" width="62.9" height="39.2" rx="4"/>
-<text class="leaf-pct" x="874.4" y="303.5" font-size="12">0.0%</text>
+<clipPath id="stm-c51"><rect x="869.41" y="287.48" width="62.92" height="39.23" rx="4"/></clipPath>
+<g clip-path="url(#stm-c51)"><rect class="tile-fill" x="869.41" y="305.13" width="62.92" height="21.58"/>
+<rect class="tile-edge" x="869.41" y="304.13" width="62.92" height="2"/>
+</g>
+<text class="leaf-pct" x="874.4" y="303.5" font-size="12">55%</text>
 <rect class="tile-frame" x="869.4" y="287.5" width="62.9" height="39.2" rx="4"/>
 </g>
 <g><title>Session discovery references
@@ -662,10 +682,14 @@ ok Session discovery route (matchmaking session record) referenced; ok Session k
 <rect class="tile-frame" x="934.3" y="243.3" width="60.7" height="34.6" rx="4"/>
 </g>
 <g><title>Account progression and persistence parity
-0.0% complete
+40.0% complete
 effort weight 4 | source: manual
 manual estimate (see rationale)</title>
 <rect class="tile-body" x="934.3" y="279.9" width="29.3" height="46.8" rx="4"/>
+<clipPath id="stm-c53"><rect x="934.32" y="279.90" width="29.34" height="46.80" rx="4"/></clipPath>
+<g clip-path="url(#stm-c53)"><rect class="tile-fill" x="934.32" y="307.98" width="29.34" height="18.72"/>
+<rect class="tile-edge" x="934.32" y="306.98" width="29.34" height="2"/>
+</g>
 <rect class="tile-frame" x="934.3" y="279.9" width="29.3" height="46.8" rx="4"/>
 </g>
 <g><title>Local backend implementation test suite
