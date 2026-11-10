@@ -4,7 +4,7 @@
 
 The treemap below is the dashboard's own treemap, drawn by the same renderer at commit `939a59a`, with every component the original client already provides removed. Nothing was added, reweighted or re-estimated: each remaining tile has the same weight, percent and unit squares as on the dashboard.
 
-![Server-first treemap](server-first-treemap.svg)
+![Server-first treemap](server-first-treemap-v2.svg)
 
 ## What this requires
 
