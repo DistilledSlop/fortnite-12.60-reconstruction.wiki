@@ -85,7 +85,7 @@ What this says:
 
 **Evidence base.** Content closure from the Athena game mode, state, controller, pawn, Apollo map and solo/duo/squad playlists (29,026 packages after pruning), engine ancestry from the UE 4.25 source, UFunction flags from the recovered reflection, every cooked package's import table (452,598 packages), a direct-call graph of the runtime image (860,000 edges), and pointer references to function bodies in the data sections.
 
-**To settle the remaining 38.5%:** log every UFunction the reconstructed server executes while the original client plays a match. That needs `net.original_join`, so the handshake fix is the gate for finishing this analysis.
+**What can and cannot be settled.** A required function can be proven (something that runs on the server calls it). A function is only ever proven not required by the engine contract, and for the rest the best possible evidence is absence. That holds for runtime logging too: a log of one played match shows which functions ran, so it proves more functions required and leaves every function that did not run as "not seen", never as "not needed" (a match without a vehicle or a trap never calls their functions). So the 5,541 unresolved functions will stay a bounded estimate whichever method is used. Runtime logging with the original client (blocked on `net.original_join`) would turn some into required and give a measured floor, and the content and call evidence above gives the ceiling.
 
 ## Caveats
 
