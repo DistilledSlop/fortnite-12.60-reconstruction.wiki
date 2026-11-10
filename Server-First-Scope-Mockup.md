@@ -34,7 +34,7 @@ The inventory uses a pruned content closure, Blueprint imports, RPC flags, a dir
 
 ## Two limits of static recovery: stripped server logic and packed code (2026-11-10)
 
-Both come from the same fact: we are decompiling the **client** executable, and the dedicated server is a different build. Some of what a server needs is not in the client at all, or is in the client but unreadable.
+Both come from the same fact: we are decompiling the **client** executable, and the dedicated server is a different build. Some server behavior is absent from the client build; other code needs a later runtime capture and additional control-flow analysis.
 
 ### 1. Stripped server logic
 
@@ -51,20 +51,13 @@ We confirmed `0x140680300` is genuinely three bytes in the runtime dump, not a d
 
 What it means for us: **the decompile gives the shape of these functions but not the behaviour.** The real behaviour (spawn the pickup, place the building, toss the item, grant XP) has to be written from game semantics, the data tables and what the original client shows, not recovered. Workers mark these `STRIPPED` in their evidence notes; at least four are tagged so far, and the inventory has not been swept for the rest (functions whose body bottoms out in one of the stubs above). Those bodies count as "proposed" in the numbers above, but a proposed stripped body is a placeholder, not a recovery.
 
-### 2. Packed second code section
+### 2. Protected second code section
 
-The runtime dump has a **second `.text` section** at `0x148d2c000` to `0x149e4d600` (about 17.9 MB, after `.reloc`). Code there does not decode: the first bytes of `0x1495a4a24` disassemble as `PUSH RDI; OR.LOCK [RSI+0x3202e1dd],ECX; RETF`, which is garbage. The bytes are encrypted, virtualised or not yet unpacked at the moment the dump was taken.
+The client has a second `.text` section at `0x148d2c000`–`0x149e4d600`. An earlier snapshot taken about 33 seconds after launch still contained unreadable bytes at `0x1495a4a24` and `0x14998573a`. A later original-client Wine capture at about 61 seconds contains valid instructions at both addresses. A subsequent read of the entire section matched that capture byte for byte. Neither skydiving nor a supply-drop event was needed for this change; this observation does not prove that every protected routine has been recovered.
 
-Across the 1,098 captured exec thunks only three functions call into it, but two matter for battle royale:
-
-| Caller | Chain into the packed section | BR role |
+| Entry | Recovered evidence | Remaining work |
 |---|---|---|
-| `AFortAthenaSupplyDrop::OnLootSpawned` | `0x14191d000` to `0x14998573a` to `0x14923284d` | what a supply drop contains and spawns |
-| `AFortPlayerPawn::BeginSkydiving` | `FUN_1495a4a24` | bus drop and skydive start |
-| `0x140c31764` | into `0x1495a4a24` | reached from `OnBeginParachuteMovement` |
+| Skydiving dispatch `0x140c31764` → `0x1495a4a24` | The dispatcher examines bits 0 and 2 of the pawn byte at `+0x10e7` and calls the virtual function at vtable offset `0x1228`, passing the requested byte and a calculated change flag. | Identify the actual virtual target and its gameplay effects. A no-op replacement is not supported by this evidence. |
+| Supply-drop chain `0x14191d000` → `0x14998573a` | The decrypted entry follows several synthetic-return trampolines to a register-saving gateway at `0x14923284d`. | Trace the gateway and downstream behavior; its effect is not established by the entry alone. |
 
-Our bodies for these treat the packed call as a no-op and are marked PACKED, low confidence. Three functions is small, but these are on the critical path of a match (drop from the bus, loot from supply drops).
-
-Ways to close it, in order of effort: (1) take a second runtime dump after the client has executed a skydive and a supply-drop loot spawn under Wine, when the section may be decrypted in memory; (2) rebuild the behaviour from game semantics (BeginSkydiving sets the movement mode and parachute state, which the surrounding unpacked code already shows); (3) treat the original dedicated-server binary as unavailable and record any remaining gaps as work, not as blockers.
-
-
+These routines use scattered blocks and stack-based control-flow transfers, so an ordinary linear disassembly can mistake dispatches for function returns. The later image recovers machine code, not an original dedicated-server implementation or proof of match functionality. Earlier draft bodies that treated these calls as no-ops remain low-confidence proposals and should not count as recovered behavior.
