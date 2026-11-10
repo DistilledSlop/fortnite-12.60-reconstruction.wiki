@@ -1,6 +1,6 @@
 # Server-first scope (mock-up)
 
-**Status: test mock-up, not the official dashboard.** This is a second view of the progress model for a different goal: run the **unmodified original 12.60 client** against our **reconstructed backend and dedicated server**, and play Fortnite end to end. The existing dashboard keeps its definition of 100% (the whole client rebuilt as a UE project); nothing here changes it.
+**Status: test mock-up, not the official dashboard. Last updated 2026-11-10.** This is a second view of the progress model for a different goal: run the **unmodified original 12.60 client** against our **reconstructed backend and dedicated server**, and play Fortnite end to end. The existing dashboard keeps its definition of 100% (the whole client rebuilt as a UE project); nothing here changes it.
 
 The treemap below is the dashboard's own treemap, drawn by the same renderer at commit `248d4be`, with every component the original client already provides removed. Nothing was added, reweighted or re-estimated: each remaining tile has the same weight, percent and unit squares as on the dashboard.
 
@@ -88,6 +88,29 @@ What this says:
 **What can and cannot be settled.** A required function can be proven (something that runs on the server calls it). A function is only ever proven not required by the engine contract, and for the rest the best possible evidence is absence. That holds for runtime logging too: a log of one played match shows which functions ran, so it proves more functions required and leaves every function that did not run as "not seen", never as "not needed" (a match without a vehicle or a trap never calls their functions). So the 5,541 unresolved functions will stay a bounded estimate whichever method is used. Runtime logging with the original client would turn some into required and give a measured floor, and the content and call evidence above gives the ceiling.
 
 **Runtime attempt (2026-11-09).** I ran the original executable under Wine with a map as its first argument, hoping to make it host a match that could be traced. It ignored the map. The command line is filtered (the log shows it as `-/Game/Athena/Apollo/Maps/Apollo_Terrain?listen`, with a dash added), and the client always browses `/Game/Maps/Frontend` and runs `FortGameModeFrontEnd`. Shipping builds compile out console commands, so there is no built-in way to make it travel to Apollo as a host. Doing it would need code injected into the running process to call the engine's travel function, and then a way to start a match without matchmaking. The alternative is the join path through our own server, which is blocked on `net.original_join`. Neither exists yet, so the runtime log has not been captured.
+
+## Native recovery progress (updated 2026-11-10)
+
+Numerator and denominator for the server-first native-function work, counted from the recovery inventory in `porting/server_scope/local_model` (commit `a54d676e` onward). "Proposed" means a written source body with evidence; none of these bodies has been built or run, so they are **not** counted as ported or verified.
+
+| Scope | Functions | What it is |
+|---|---:|---|
+| Required ceiling | 7,222 | Every function with verdict required, unresolved ones included (3,055 already ported, 4,167 not) |
+| Required floor | 1,681 | Proven, strong and likely only |
+| Unported floor (first target) | 1,110 | The floor functions that were not ported (784 proven, 270 likely, 56 strong) |
+| **Current target** | **802** | The 1,110 minus 308 functions cut as probably not battle royale (Creative, Minigame, Mission, Quest, MiniMap, FX, Media, Analytics, MeshNetwork, Outpost, plot and island functions) |
+| **Proposed so far** | **345 of 802 (43%)** | Chunks 00 to 22 of 53; two Haiku workers at a time, each chunk reviewed and recorded before the next |
+| Built or run | 0 | Nothing has been compiled or executed against a client |
+
+The 3,057 unresolved functions beyond the floor are out of scope for this target by decision. Static analysis cannot settle them; only a runtime log of a played match can.
+
+Findings from the recovery work so far:
+
+- **Server logic is stripped from the client binary in places.** `0x140680300` is a real three-byte `xor eax,eax; ret` (104 captured functions call it), and the spawn calls in `SpawnPickupFromItemEntry` and `ServerCreateBuildingAndSpawnDeco` go through it. `ServerCreateBuildingActor`'s implementation does nothing, and `ServerAddSimulatedXp` and `ServerPlaySquadQuickChatMessage` have no effect either. Where a body ends in such a stub, the server behavior has to be rebuilt from game semantics and pak data, not recovered. Evidence notes mark these STRIPPED or STUB.
+- **Most RPC validates are one shared stub.** `0x1406801d0` always returns true; real validates are the exception (about 3 of every 15).
+- **Parameter order.** Exec thunks read parameters in the reverse of the inventory's index order for most functions (multicast RPCs are the exception).
+- **Confidence is uneven.** Thunks and small getters are mostly high confidence. Large helpers (hundreds of lines) were often read only one or two levels deep, so about a third of the proposals are low or medium confidence. A follow-up list in the repository README records each one.
+- **Match flow is not finished.** `JumpToSafeZonePhase`, `SafeZoneInsideChecks` (the storm damage and camping timer), `OnGamePhaseStepChanged` and the end-of-match functions in `AFortGameModeAthena` were hand-decoded for structure only, and their full bodies are still open.
 
 ## Caveats
 
