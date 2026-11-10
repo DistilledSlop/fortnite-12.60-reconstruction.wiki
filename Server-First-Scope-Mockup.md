@@ -57,7 +57,7 @@ The client has a second `.text` section at `0x148d2c000`–`0x149e4d600`. An ear
 
 | Entry | Recovered evidence | Remaining work |
 |---|---|---|
-| Skydiving dispatch `0x140c31764` → `0x1495a4a24` | The dispatcher examines bits 0 and 2 of the pawn byte at `+0x10e7` and calls the virtual function at vtable offset `0x1228`, passing the requested byte and a calculated change flag. | Identify the actual virtual target and its gameplay effects. A no-op replacement is not supported by this evidence. |
+| Skydiving dispatch `0x140c31764` → `0x1495a4a24` | The dispatcher calculates a change flag and calls vtable offset `0x1228`. The identified Athena pawn implementation updates local skydiving flags and conditionally broadcasts `OnBeginSkydivingEvent`. | Confirm the runtime object’s virtual target and recover the remaining helper and movement effects. A no-op replacement is not supported by this evidence. |
 | Supply-drop chain `0x14191d000` → `0x14998573a` | The decrypted entry follows several synthetic-return trampolines to a register-saving gateway at `0x14923284d`. | Trace the gateway and downstream behavior; its effect is not established by the entry alone. |
 
 These routines use scattered blocks and stack-based control-flow transfers, so an ordinary linear disassembly can mistake dispatches for function returns. The later image recovers machine code, not an original dedicated-server implementation or proof of match functionality. Earlier draft bodies that treated these calls as no-ops remain low-confidence proposals and should not count as recovered behavior.
