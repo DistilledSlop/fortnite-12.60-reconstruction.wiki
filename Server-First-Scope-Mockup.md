@@ -1,5 +1,17 @@
 # Server-first scope (mock-up)
 
+**Server function progress (2026-11-10): 917 of 1,374 required server functions have a ported or proposed body (66.7%).**
+
+| Server native functions in scope | Count | Share |
+|---|---:|---:|
+| Scope: 572 already ported + 802 being recovered | 1,374 | 100% |
+| Ported before this work (evidence-based required floor) | 572 | 41.6% |
+| Proposed source bodies in this recovery (345 of 802) | 345 | 25.1% |
+| **Ported or proposed** | **917** | **66.7%** |
+| Built, run or verified against a client | 0 of the proposed | n/a |
+
+This counts only the server functions we are doing: the evidence-based required floor (proven, strong, likely), minus 308 functions cut as probably not battle royale. The 3,057 unresolved functions beyond the floor are out of scope by decision. Proposed bodies are written source with evidence, not built or run. The component-weighted dashboard figures further down measure something else (whole-component effort) and move slowly because native bodies are about 10% of that weight.
+
 **Status: test mock-up, not the official dashboard. Last updated 2026-11-10.** This is a second view of the progress model for a different goal: run the **unmodified original 12.60 client** against our **reconstructed backend and dedicated server**, and play Fortnite end to end. The existing dashboard keeps its definition of 100% (the whole client rebuilt as a UE project); nothing here changes it.
 
 The treemap below is the dashboard's own treemap, drawn by the same renderer at commit `248d4be`, with every component the original client already provides removed. Nothing was added, reweighted or re-estimated: each remaining tile has the same weight, percent and unit squares as on the dashboard.
