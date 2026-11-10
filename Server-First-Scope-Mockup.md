@@ -60,6 +60,15 @@ The dashboard's native-function leaf counts 14,391 reflected functions. Each one
 | **Probably not required** | 2,096 | 14.6% | 201 | Plain callable functions that no Blueprint in the game calls (1,064), or only Blueprints the server never loads call (1,032), with no native caller and no vtable or data pointer |
 | **Undetermined** | 5,541 | 38.5% | 2,484 | Referenced somewhere, or an event or delegate handler, with no evidence either way |
 
+**The verdict for every function.** Each of the 14,391 functions now has a required or not-required verdict with a confidence level, in `functions.jsonl` (commit `3b77263b`):
+
+| Verdict | Functions | Share | Ported | Remaining to port | Confidence |
+|---|---:|---:|---:|---:|---|
+| **Required** | 7,222 | 50.2% | 3,055 | 4,167 | proven 1,244, strong 57, likely 380, unresolved 5,541 |
+| **Not required** | 7,169 | 49.8% | 1,345 | n/a | proven 4,228, strong 845, probable 2,096 |
+
+The 5,541 unresolved functions are counted as required, because nothing shows a server can do without them and a wrongly dropped function breaks a match while a wrongly kept one only costs effort. So 7,222 is a ceiling. The floor is the 1,681 proven, strong and likely functions, of which 572 are ported. Against about 9,900 functions still unported in the whole project, the server-first goal needs between roughly 1,100 and 4,200 more bodies. Runtime logging can only move functions from the unresolved group to not required.
+
 How firm each tier is:
 
 - **Not required** is contractual. A dedicated server has no viewport, local player or Slate, so these classes are never created, and a `Client` RPC body runs on the client.
