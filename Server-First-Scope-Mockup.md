@@ -1,22 +1,22 @@
 # Server-first scope (mock-up)
 
-**Server function progress (2026-11-10): 917 of 1,374 required server functions have a ported or proposed body (66.7%).**
+**Server function progress (2026-11-10): 931 of 1,373 required server functions have a ported or proposed body (67.8%).**
 
 | Server native functions in scope | Count | Share |
 |---|---:|---:|
-| Scope: 572 already ported + 802 being recovered | 1,374 | 100% |
-| Ported before this work (evidence-based required floor) | 572 | 41.6% |
-| Proposed source bodies in this recovery (345 of 802) | 345 | 25.1% |
-| **Ported or proposed** | **917** | **66.7%** |
+| Scope: 571 already ported + 802 being recovered | 1,373 | 100% |
+| Ported before this work (evidence-based required floor) | 571 | 41.6% |
+| Proposed source bodies in this recovery (360 of 802) | 360 | 26.2% |
+| **Ported or proposed** | **931** | **67.8%** |
 | Built, run or verified against a client | 0 of the proposed | n/a |
 
 This counts only the server functions we are doing: the evidence-based required floor (proven, strong, likely), minus 308 functions cut as probably not battle royale. The 3,057 unresolved functions beyond the floor are out of scope by decision. Proposed bodies are written source with evidence, not built or run. The component-weighted dashboard figures further down measure something else (whole-component effort) and move slowly because native bodies are about 10% of that weight.
 
 **Status: test mock-up, not the official dashboard. Last updated 2026-11-10.** This is a second view of the progress model for a different goal: run the **unmodified original 12.60 client** against our **reconstructed backend and dedicated server**, and play Fortnite end to end. The existing dashboard keeps its definition of 100% (the whole client rebuilt as a UE project); nothing here changes it.
 
-The treemap below is the dashboard's own treemap, drawn by the same renderer at commit `248d4be`, with every component the original client already provides removed. Nothing was added, reweighted or re-estimated: each remaining tile has the same weight, percent and unit squares as on the dashboard.
+The treemap below is the dashboard's own treemap, drawn by the same renderer (`porting/progress/server_first/render_server_first.py`, regenerated 2026-11-10), with every component the original client already provides removed. Nothing was added or reweighted. One tile is scored differently: the native-function tile counts only the server functions being recovered (571 ported plus 802 in scope, with proposed bodies counted as done and labelled unbuilt), instead of all 14,391 reflected functions. That lifts the gameplay group from 19.2% to 27.8% and the server-first total from 33.7% to 37.4%.
 
-![Server-first treemap](server-first-treemap-v3.svg)
+![Server-first treemap](server-first-treemap-v4.svg)
 
 ## What this requires
 
@@ -32,7 +32,7 @@ The original client already renders, plays audio, runs the UI and animates cosme
 | | Effort weight | Share | Done today |
 |---|---:|---:|---:|
 | Whole dashboard (136 components) | 2,019 | 100% | 31.1% |
-| **Server-first scope (77 components)** | **1,470** | **73%** | **33.7%** |
+| **Server-first scope (77 components)** | **1,470** | **73%** | **37.4%** |
 | Removed: provided by the original client | 549 | 27% | 24.0% |
 
 The saving is about **27% of the effort weight**. The dedicated server carries all authoritative gameplay, the largest block in the model.
@@ -44,7 +44,7 @@ The saving is about **27% of the effort weight**. The dedicated server carries a
 | Platform and Linux runtime | 40 | 0% | Wine launch, EAC removal, launch security |
 | Asset pipeline | 218 | 76% | Pak index/extraction, map headers, package coverage, static meshes, skeletal meshes, landscape, Blueprint load, reflection recovery (server needs data and collision, not materials) |
 | Maps and world | 158 | 14% | Maps entering play, terrain, background, streamed levels, POIs |
-| Gameplay classes | 645 | 19% | All `gameplay.*` except engine-system integration and replay/spectating |
+| Gameplay classes | 645 | 27.8% | All `gameplay.*` except engine-system integration and replay/spectating |
 | Network protocol | 194 | 27% | All `net.*` |
 | Backend services | 215 | 60% | All `backend.*` |
 
@@ -111,7 +111,7 @@ Numerator and denominator for the server-first native-function work, counted fro
 | Required floor | 1,681 | Proven, strong and likely only |
 | Unported floor (first target) | 1,110 | The floor functions that were not ported (784 proven, 270 likely, 56 strong) |
 | **Current target** | **802** | The 1,110 minus 308 functions cut as probably not battle royale (Creative, Minigame, Mission, Quest, MiniMap, FX, Media, Analytics, MeshNetwork, Outpost, plot and island functions) |
-| **Proposed so far** | **345 of 802 (43%)** | Chunks 00 to 22 of 53; two Haiku workers at a time, each chunk reviewed and recorded before the next |
+| **Proposed so far** | **360 of 802 (45%)** | Chunks 00 to 23 of 53; two Haiku workers at a time, each chunk reviewed and recorded before the next |
 | Built or run | 0 | Nothing has been compiled or executed against a client |
 
 The 3,057 unresolved functions beyond the floor are out of scope for this target by decision. Static analysis cannot settle them; only a runtime log of a played match can.
