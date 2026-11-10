@@ -5,6 +5,7 @@ The wiki explains the project and recovered source by subsystem. Detailed functi
 | Guide | Contents |
 |---|---|
 | [Project status](Project-Status) | Acceptance milestones and current limitations |
+| [Original-client server progress](Server-First-Scope-Mockup) | Server native source status, Wine-client join evidence, and limits |
 | [Setup and workflow](Setup-and-Workflow) | Development environment and commands |
 | [Architecture](Architecture) | Client, server, services, and recovery pipeline |
 | [Source layout](Source-layout-and-reconstruction) | Modules, generated classes, and implementations |

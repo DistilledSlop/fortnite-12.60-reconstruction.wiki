@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Project status](Project-Status)
+- [Original-client server progress](Server-First-Scope-Mockup)
 - [Reconstruction screenshots](Visual-Progress)
 - [Setup and workflow](Setup-and-Workflow)
 - [Architecture](Architecture)
