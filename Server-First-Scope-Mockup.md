@@ -17,7 +17,7 @@ A gate counts only when the vanilla client does it in a recorded run. Results fr
 | G0 | Client boots under Wine, signs in, reaches the BR lobby | **Passed**, using two temporary in-memory patches (TLS check off, AppES exit suppressed) | [ORIGINAL_CLIENT.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/ORIGINAL_CLIENT.md) |
 | G1 | Lobby works: locker, item shop, Battle Pass, V-Bucks | **Mostly passed** (see backend table) | locker and purchase probe notes in `porting/` |
 | G2 | Play: ticket, queue, session, key, join; client sends UDP to our server | **Passed** on a plaintext loopback websocket; the TLS websocket fails | [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/MATCHMAKING_PROBE.md) |
-| G3 | UDP connection handshake completes | **Open, current blocker.** With an experimental engine patch the server sends its challenge and acknowledges the client's answer, then the two sides loop on restart requests | same |
+| G3 | UDP connection handshake completes | **Open, current blocker.** With an experimental engine patch the server sends its challenge and acknowledges the client's answer, then the two sides loop on restart requests. A read of the client's own network code on 2026-11-11 shows the handshake, packet header and first control messages match stock engine 4.25 apart from one field the patch already handles, so the loop comes from our server closing or never keeping the connection; one logged run will show which | same, and [wire findings](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/A-wire-findings.md) |
 | G4 | Control channel: Hello, Challenge, Login, Welcome | Not reached | |
 | G5 | Client loads the map and joins; no checksum or object-path errors | Not reached | |
 | G6 | Client stays in the world 5 minutes with a pawn it can control | Not reached | |
@@ -95,7 +95,9 @@ Progress is now measured by the gates above, by the system list below, and (once
 
 ### 1. Recoverable from the client executable
 
-The code is in the client and can be decompiled. This covers everything that runs on both sides, and a large part of the game mode that Epic did not strip: the login and spawn functions, storm phase logic, aircraft events, the bot manager, all replication layouts, all client-side handlers, custom network serializers.
+The code is in the client and can be decompiled. This covers everything that runs on both sides, and a large part of the game mode that Epic did not strip.
+
+**This bucket is bigger than we thought.** A scan on 2026-11-11 found 2,536 functions that carry their own `Class::Function` name in a log message, which lets us identify server code that has no Blueprint name. Among them, on the Athena game mode alone: playlist setup, team picking, player-start choice, warmup, bus phase, storm phase start, end-game phase, last-man-standing win check, victory and loss grants. Also found: putting players in the bus, the dedicated-server session setup (playlist from the command line, matchmaking bucket ids), the bot manager, chest loot spawning and building placement. See [the findings file](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D-server-code-in-client-findings.md).
 
 ### 2. Recoverable from the game data
 
@@ -125,16 +127,16 @@ None of these is verified with the vanilla client. "Source" says what exists tod
 
 | System | Server must do | Mainly | Source today |
 |---|---|---|---|
-| Login and spawn | Accept the player, set up player state and team, pick and spawn the pawn, apply cosmetics | Recoverable (code) | 59 traced functions located, none ported |
-| Match state and phases | Warmup countdown, match start, phase changes, match end | Code + data | Some draft bodies |
+| Login and spawn | Accept the player, set up player state and team, pick and spawn the pawn, apply cosmetics | Recoverable (code) | 59 overrides located (about 6,600 decompiled lines, no stripped cores), none ported; the names recorded for them were shifted and are being corrected |
+| Match state and phases | Warmup countdown, match start, phase changes, match end | Code + data | Game-mode phase functions located by name; some draft bodies |
 | Bus, jump, glide | Aircraft path, drop zone, jump requests, skydiving, glider, landing | Code + protected | Aircraft event bodies located; skydiving path partly recovered |
 | Inventory and quickbar | Item lists, slots, starting items, equip, drop, ammo | Code + re-create | Drafts; item toss is stripped |
 | Abilities | Grant abilities and attributes (health, shield), run effects and cues | Data + code + public engine source | Drafts for the ability library |
 | Weapons and damage | Fire checks, hits, projectiles, reload, damage | Code + protected | Drafts; two protected trace routines partly recovered |
-| Health, knock-down, elimination, spectate, win | Apply damage, down state, death, kill feed, placement, winner | Code + re-create | Server-side writers not located yet |
+| Health, knock-down, elimination, spectate, win | Apply damage, down state, death, kill feed, placement, winner | Code | Win check and victory/loss grants located; damage path not read yet |
 | Harvesting | Pickaxe damage to world objects, resource grants | Code + re-create | Some drafts |
-| Building and editing | Place pieces, costs, structural support, edit, repair | **Re-create** (placement is stripped) | Drafts of support-system getters |
-| Loot | Floor loot, chests, ammo boxes, supply drops, llamas, pickup spawning | **Re-create** + data (pickup spawn is stripped) | Loot tables present in data |
+| Building and editing | Place pieces, costs, structural support, edit, repair | Code | Placement body located and confirmed real; drafts of support-system getters |
+| Loot | Floor loot, chests, ammo boxes, supply drops, llamas, pickup spawning | Code + data; supply-drop pickup spawn unverified | Chest loot spawn located; loot tables present in data |
 | Storm | Phases from data, shrinking, damage | Code + data | Two functions hand-decoded |
 | Vehicles, water, ziplines | Boats, helicopter, swimming, seats | Code + protected | Some drafts |
 | Season 12 AI | Henchmen, bosses, vaults, keycards | Code + data | Bot manager located |
@@ -158,7 +160,7 @@ Epic compiles server-only code out of the shipping client. What remains is the f
 | `0x1406801e0` | `xor al,al; ret` | returns false | e.g. `CanRespawnFromDBNO` |
 | `0x1406801d0` | `mov al,1; ret` | returns true | shared validate for most `Server*` RPCs |
 
-`0x140680300` is confirmed to be three real bytes in the runtime image. So in the client build, the pickup spawn inside the supply drop, building placement (`ServerCreateBuildingActor`, `ServerCreateBuildingAndSpawnDeco`), `TossSpecificItem`, `ServerCraftSchematic`, `ServerAddSimulatedXp` and `ServerSubmitGameplayVote` have no effect. **The decompile gives the shape of these functions, not the behaviour.** The full inventory has not been swept for every stripped function yet; that sweep is a planned task.
+`0x140680300` is confirmed to be three real bytes in the runtime image, so the stubs are real. **But which functions truly end in a stub is less certain than this page used to say.** A re-check on 2026-11-11 found that building placement is *not* stripped: `ServerCreateBuildingActor_Implementation` has a real 143-line body that reaches the engine's actor-spawn function, and so does chest loot (`ABuildingContainer::SpawnLoot`). The earlier draft had followed the wrong function. The remaining suspects (supply-drop pickup spawn, `ServerCreateBuildingAndSpawnDeco`, `TossSpecificItem`, `ServerCraftSchematic`, `ServerAddSimulatedXp`, `ServerSubmitGameplayVote`) are unverified until each is re-checked the same way. Where a function really is stripped, the decompile gives its shape, not its behaviour.
 
 ### Protected second code section
 
