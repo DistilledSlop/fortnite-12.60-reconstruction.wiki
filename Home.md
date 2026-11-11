@@ -8,6 +8,7 @@ This project reconstructs Fortnite Chapter 2 Season 2 as an Unreal Engine projec
 
 The treemap is the repository's tracked, generated progress visualization. Its current version may advance independently of the snapshot above. [Open dashboard source and data](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/docs).
 
+- **[Current focus: vanilla client on our server, status and roadmap](Server-First-Scope-Mockup)**
 - [Setup and local workflow](Setup-and-Workflow)
 - [Architecture and recovery pipeline](Architecture)
 - [Recovered source and API index](Source-and-API-Index)

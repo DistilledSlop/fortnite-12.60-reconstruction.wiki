@@ -13,4 +13,4 @@ The dashboard counts source snippets separately from actual function bodies. A c
 
 [Current dashboard and methodology](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/README.md#progress-dashboard) · [Progress model](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/progress) · [Map evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/map_compatibility.md)
 
-For the original Wine client and reconstructed server, see [server-first progress](Server-First-Scope-Mockup). That page is the source for server-native counts, the original-client join status and their limitations.
+**Current focus (2026-11-11):** the near-term target is the original, unmodified client playing on the reconstructed backend and dedicated server; full client reconstruction remains the long-term goal. See [Vanilla client on our server: status and roadmap](Server-First-Scope-Mockup) for its gates, what is built, and what remains. That page is the source for the vanilla-client join status and the server-side numbers.

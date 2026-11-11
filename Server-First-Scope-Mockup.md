@@ -1,57 +1,166 @@
-# Server-first progress: original Wine client
+# Vanilla client on the reconstructed server: status and roadmap
 
-This page tracks the work needed for the **original 12.60 client under Wine** to play against the reconstructed local backend and dedicated server. The client supplies its own UI, rendering and audio. The reconstructed server must still implement the network protocol, replicated state, authoritative gameplay and required world data. This is a separate scope from rebuilding the client.
+**Current focus of the project.** The long-term goal is still to reconstruct the whole 12.60 client and server. That was taking too long, so the working target is now narrower: the **original, unmodified 12.60 client** (run under Wine) signs in to our backend, uses the lobby, matchmakes, joins our UE dedicated server and plays a Battle Royale match. The client brings its own UI, rendering, audio and content. We build the backend services and the authoritative game server.
 
-**Current result:** the original client has reached local sign-in and the Battle Royale locker in a diagnostic run, using in-memory launcher/security patches. A reconstructed Linux client and server have completed a headless Apollo join. **An original Wine-client join to the reconstructed game server and a playable match have not been verified.** Neither result proves the other. See [backend evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server/README.md) and [the 3,058-body checkpoint](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/progress/native-checkpoint-3058.json).
+This page is the status of that target, updated 2026-11-11. The task list that workers follow is [`porting/SERVER_FIRST_PLAN.md`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md) in the repository.
 
-## Native-function source status
+## Where we are in one paragraph
 
-The table is a snapshot of `porting/server_scope/functions.jsonl` and its associated recovery queue, not a measurement of a working server. The classifier matches reflected functions to entries marked `ported` in the behavior manifest; that is **source status**, not proof that each body is complete, built, correct for a dedicated server, or exercised by the original client. The classification and manifest snapshot may become stale as source changes. Function counts are not equal units of effort.
+The vanilla client signs in, reaches the lobby, edits the locker, buys from a local shop, buys the Battle Pass, presses Play, goes through the queue and sends its first network packets to our game server. **It does not get past the network handshake yet, so it has never been inside a match on our server.** On the game-server side, the UE project builds, class layouts match the client in an offline check, and our own rebuilt client can join it, but almost no original gameplay logic is running. Everything after "press Play" is still ahead.
 
-| Static classification / recovery state | Functions | Manifest marked ported | Remaining in snapshot |
+## Progress gates
+
+A gate counts only when the vanilla client does it in a recorded run. Results from our rebuilt client do not count.
+
+| Gate | What it means | State | Evidence |
+|---|---|---|---|
+| G0 | Client boots under Wine, signs in, reaches the BR lobby | **Passed**, using two temporary in-memory patches (TLS check off, AppES exit suppressed) | [ORIGINAL_CLIENT.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/ORIGINAL_CLIENT.md) |
+| G1 | Lobby works: locker, item shop, Battle Pass, V-Bucks | **Mostly passed** (see backend table) | locker and purchase probe notes in `porting/` |
+| G2 | Play: ticket, queue, session, key, join; client sends UDP to our server | **Passed** on a plaintext loopback websocket; the TLS websocket fails | [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/MATCHMAKING_PROBE.md) |
+| G3 | UDP connection handshake completes | **Open, current blocker.** With an experimental engine patch the server sends its challenge and acknowledges the client's answer, then the two sides loop on restart requests | same |
+| G4 | Control channel: Hello, Challenge, Login, Welcome | Not reached | |
+| G5 | Client loads the map and joins; no checksum or object-path errors | Not reached | |
+| G6 | Client stays in the world 5 minutes with a pawn it can control | Not reached | |
+| G7 | Match flow: warmup, bus, jump, glide, land, storm | Not reached | |
+| G8 | Core loop: pickaxe, harvest, build, loot, shoot, damage, elimination, win | Not reached | |
+| G9 | Match ends, client returns to lobby, results saved | Not reached | |
+| G10 | Several vanilla clients in one match (party, teams) | Not reached | |
+| G11 | No temporary patches; TLS websocket works | Not reached | |
+
+G3 to G6 are the critical path. Gameplay cannot be tested with the vanilla client before G6, so gameplay source written before then is unverified.
+
+## What is already built
+
+### Backend services (Python, local)
+
+"Verified" means the vanilla client used it successfully in a recorded run. "Implemented" means code and tests exist but the client has not exercised it. "Stub" is a fixed or guessed answer.
+
+| Area | State | Notes |
+|---|---|---|
+| Sign-in (OAuth token, exchange code, account lookup) | Verified | Local accounts chosen by username. No password, no entitlement check |
+| Startup calls (version check, lightswitch, enabled features, telemetry sink) | Verified | Some values are guessed |
+| Profiles (`QueryProfile` for athena, common_core and others) | Verified | |
+| Locker: equip, presets, rename, banner, favourites, styles, wraps and "apply to all" | Verified for the tested cases | Not every cosmetic type was tried; save rules are inferred |
+| Item shop and purchases | Verified | Local sample catalog, not the real 12.60 rotation |
+| V-Bucks | Verified | **Local test currency only.** There is no payment provider and no real-money path; receipt and billing calls are stubs |
+| Battle Pass purchase, level purchase, reward grants | Verified | Rewards come from the season schedule in the game data |
+| Battle Pass progression from play: XP, challenges, style tokens | Missing | Needs match results from the game server |
+| Gifting | Missing | |
+| Cloud storage | Implemented | No hotfix files supplied by default |
+| News and lobby content, event calendar, keychain | Stub | |
+| Friends, presence, blocklist | Stub | |
+| Parties over HTTP | Implemented | Not verified with the client; real parties also need XMPP |
+| XMPP (presence, party messages, push notifications) | Missing | |
+| Matchmaking: ticket, queue websocket, session, key, join | Verified | Plaintext loopback websocket only |
+| Game-server-facing API (server registration, heartbeat, results, server-side profile commands) | Missing | |
+| Stats, leaderboards, tournaments, Creative discovery, Save the World | Missing | Out of scope for now |
+| Voice chat, QoS pings | Missing | The client reaches the lobby and queue without them |
+| Party and lobby beacons | Missing | Not needed for a solo join so far: the client went from the join call straight to the game port |
+
+Details: [backend README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server/README.md) and [endpoint evidence](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server/EVIDENCE.md).
+
+### Game server (UE 4.25 project)
+
+| Item | State |
+|---|---|
+| Linux dedicated server builds | Yes. Last full recorded build and test checkpoint covered 3,058 recovered bodies; later source is not covered by it |
+| Native classes generated from the client's reflection data | 4,617 classes; class checksums match the client in an **offline** calculation. Never yet compared on the wire with the vanilla client |
+| Network setup for the vanilla client (packet magic header, AES handler, version override, session key, Oodle off) | Written. Only the magic header and the first handshake step have been seen working against the vanilla client |
+| Our rebuilt Linux client joining our server (empty map, Apollo terrain, Athena pawn) | Yes, headless |
+| Original game-mode logic: login rules, spawning, match phases, bus, storm, inventory, weapons, building, loot, eliminations | **None running.** The game mode is a short hand-written stand-in that spawns a pawn |
+| Server loading the real island map with its sub-levels and Blueprints | No |
+
+## Why the old function counts were misleading
+
+Earlier versions of this page measured the server as "1,110 native functions remaining" (later 830, then 802). That number should not be used as a plan or as a percentage. What we found:
+
+1. **It only counts Blueprint-visible functions.** The inventory has 14,391 reflected functions. The server's real control flow is in plain C++ virtual functions that are not in that list. A trace of one join found **59 such functions on the five core Athena classes** that the engine called (pre-login, login, post-login, game init, match start, pawn spawn, possession and others). None is ported and none was in the 1,110. The Athena game mode has only 9 functions in the whole "high-evidence" set.
+2. **Most "ported" entries are wrappers.** Of 5,684 entries marked ported, 3,808 are argument-unpacking thunks and 626 are member fields. They are needed, but they are not game behaviour.
+3. **Some server logic is not in the client at all** (see "Stripped server logic" below). A port of such a function is an empty shell.
+4. **Drafts are not code.** About 610 draft bodies exist for the high-evidence set. They are uncompiled proposals, many marked low-confidence or partial. None has been built or run.
+5. **Static relevance is a guess.** 5,541 functions have unresolved relevance. Only a trace of a real match shows what is needed.
+6. **A function is not a unit of effort.** A one-line getter and the 1,300-line storm-phase function each count as one.
+
+The static numbers, for reference only (snapshot of `porting/server_scope/functions.jsonl`):
+
+| Static class | Functions | With a body in the manifest | Without |
 |---|---:|---:|---:|
-| Proven, strong or likely server relevance | 1,681 | 571 | 1,110 |
-| Conservatively required, including 5,541 unresolved | 7,222 | 3,055 | 4,167 |
-| All reflected natives in the classifier | 14,391 | 4,400 | 9,991 |
+| Proven, strong or likely needed by a server | 1,681 | 571 | 1,110 |
+| Unresolved (treated as possibly needed) | 5,541 | 2,484 | 3,057 |
+| Judged not needed (client-only, cosmetic, UI) | 7,169 | 1,345 | 5,824 |
 
-The 1,681 group is a useful **high-evidence subset**, not a definitive server requirement or completion percentage. Blueprint import/closure evidence can over-count client-only branches, while pruning and unknown native dispatch can miss server needs. The 5,541 unresolved functions are not proven required or unnecessary. The classifier's 4,400 is manifest-only; the main dashboard uses a broader source accounting method and its counts are not directly interchangeable. See [classification method and limitations](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_scope).
+Progress is now measured by the gates above, by the system list below, and (once the client is in the world) by a runtime ledger of what the server was actually asked to do.
 
-Of the 1,110 remaining high-evidence functions, the recovery queue set aside 308 using battle-royale name heuristics and targeted the other 802. There are **435 draft `.inc` files** for that target, leaving 367 without such a draft. These are proposals, not integrated manifest bodies; some explicitly contain unresolved helpers, stripped behavior or packed calls. A file's presence does not establish a completed function. The 308 excluded by name remain in the 1,110 above; they have not been proven unnecessary. The useful recovery notes and individual evidence are in [the local recovery inventory](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_scope/local_model).
+## Three kinds of remaining work
 
-The last recorded Linux build checkpoint covers 3,058 recovered **bodies** and a headless join between reconstructed Linux peers. It is a different measurement from the reflected-function counts above. Later source and all 435 proposals must not be credited as built or validated by that checkpoint. The current original-client network join remains open.
+### 1. Recoverable from the client executable
 
-## Server-first treemap
+The code is in the client and can be decompiled. This covers everything that runs on both sides, and a large part of the game mode that Epic did not strip: the login and spawn functions, storm phase logic, aircraft events, the bot manager, all replication layouts, all client-side handlers, custom network serializers.
 
-![Server-first treemap](server-first-treemap-v4.svg)
+### 2. Recoverable from the game data
 
-The treemap filters client-only leaves from the existing effort model. The native-functions tile uses **571 manifest-marked functions out of the 1,681 high-evidence subset**; draft files are unfilled, and the 308 name-based cuts are still included. Other tiles retain the full-project model's mixed evidence and manual effort estimates. The overall figure is a rough weighted accounting view, **not a percentage of a playable server**; in particular, unknown native functions, server-only behavior absent from the client, protocol compatibility, server-world requirements and unequal function complexity limit its accuracy. The model retains full terrain and mesh weights even where a headless server only needs some data.
+Blueprint logic and tables in the paks: the Athena game mode, game state, controller and pawn Blueprints; abilities and gameplay effects; playlists; storm timings; loot tables; weapon and building stats; the placement of chests, floor loot and vehicles in the map. Nothing to reverse here. The work is making our server load and run these assets, which it cannot do yet.
 
-The retained categories are Wine launch/security, asset and server-world data, gameplay, network protocol and backend services. A rendered tile does not mean the vanilla client can connect or a feature works end to end. Regenerate the view with `python3 -I porting/progress/server_first/refresh_wiki.py /path/to/wiki`; this renders the current repository dashboard snapshot and does not reclassify or validate native bodies. This page is the single wiki location for the server-native progress figures.
+### 3. Must be re-created
 
-## How the static inventory was derived
+- **Stripped server logic** and **protected code** in the client (both described below).
+- **All backend behaviour.** Epic's services were never in the client; we only see the requests.
 
-The inventory uses a pruned content closure, Blueprint imports, RPC flags, a direct-call graph and data-pointer references. The snapshot separates 1,301 functions tagged required and 380 tagged likely; 5,541 more have unresolved relevance. Client RPCs, cosmetic paths and some client-only classes have evidence against server execution, while absence of a static reference is weaker evidence. A runtime trace can prove that a function was exercised; a function not seen in one match may still be needed by another mode, item, vehicle or event. Do not treat the high-evidence subset or a single match trace as an exhaustive server contract.
+For each re-created behaviour we answer the same questions before writing code:
 
-## Two limits of static recovery: stripped server logic and packed code (2026-11-10)
+1. What does the client send (which request or RPC, with which arguments)?
+2. What must the client see afterwards (replicated values, spawned objects, RPCs back)? The client-side handlers are in the executable and show exactly what it reads.
+3. What does the client predict locally, so the server result must agree?
+4. Which data tables and Blueprint defaults drive it?
+5. Which fragments survive in the client (validation, parameter structs, helpers, log messages)?
+6. Which Blueprint events is the server expected to fire?
+7. What are the rules (resource counts, ammo, limits, cooldowns)?
+8. How do we test it with the vanilla client?
 
-Both come from the same fact: we are decompiling the **client** executable, and the dedicated server is a different build. Some server behavior is absent from the client build; other code needs a later runtime capture and additional control-flow analysis.
+Where we look, most trusted first: the 12.60 executable; the 12.60 paks; a live run with the vanilla client (what it sends, logs and shows); public Unreal Engine 4.24 to 4.26 source for engine systems; header dumps of other Fortnite versions for names only; public community documentation of the era's API and recorded 12.x gameplay as leads to verify.
 
-### 1. Stripped server logic
+## Game systems the server needs
 
-Epic compiles server-only code out of the shipping client. What is left is the function skeleton (the Unreal exec thunk, the RPC validate, the parameter reads) with the real work replaced by a tiny shared stub.
+None of these is verified with the vanilla client. "Source" says what exists today.
+
+| System | Server must do | Mainly | Source today |
+|---|---|---|---|
+| Login and spawn | Accept the player, set up player state and team, pick and spawn the pawn, apply cosmetics | Recoverable (code) | 59 traced functions located, none ported |
+| Match state and phases | Warmup countdown, match start, phase changes, match end | Code + data | Some draft bodies |
+| Bus, jump, glide | Aircraft path, drop zone, jump requests, skydiving, glider, landing | Code + protected | Aircraft event bodies located; skydiving path partly recovered |
+| Inventory and quickbar | Item lists, slots, starting items, equip, drop, ammo | Code + re-create | Drafts; item toss is stripped |
+| Abilities | Grant abilities and attributes (health, shield), run effects and cues | Data + code + public engine source | Drafts for the ability library |
+| Weapons and damage | Fire checks, hits, projectiles, reload, damage | Code + protected | Drafts; two protected trace routines partly recovered |
+| Health, knock-down, elimination, spectate, win | Apply damage, down state, death, kill feed, placement, winner | Code + re-create | Server-side writers not located yet |
+| Harvesting | Pickaxe damage to world objects, resource grants | Code + re-create | Some drafts |
+| Building and editing | Place pieces, costs, structural support, edit, repair | **Re-create** (placement is stripped) | Drafts of support-system getters |
+| Loot | Floor loot, chests, ammo boxes, supply drops, llamas, pickup spawning | **Re-create** + data (pickup spawn is stripped) | Loot tables present in data |
+| Storm | Phases from data, shrinking, damage | Code + data | Two functions hand-decoded |
+| Vehicles, water, ziplines | Boats, helicopter, swimming, seats | Code + protected | Some drafts |
+| Season 12 AI | Henchmen, bosses, vaults, keycards | Code + data | Bot manager located |
+| Consumables, traps | Use, effect, placement | Data + code | |
+| Teams and squad features | Revive, reboot, pings, team chat | Code | Some drafts |
+| Match results, XP, quests | Stats, XP, quest progress, report to backend | **Re-create** | XP grant is stripped |
+| Replication graph | Performance for 100 players | Public engine source | Not needed for a first match |
+
+## Limits of recovering from the client
+
+We decompile the **client**. Epic's dedicated server was a different build.
+
+### Stripped server logic
+
+Epic compiles server-only code out of the shipping client. What remains is the function shell (argument reading, RPC validation) with the real work replaced by a tiny shared stub.
 
 | Stub | Bytes | Behaviour | Seen |
 |---|---|---|---|
 | `0x140680300` | `xor eax,eax; ret` | returns null / 0 / false | 104 captured functions call it |
-| `0x1406801c0` | `ret 0` | does nothing | e.g. `TossSpecificItem`, base-class overrides |
+| `0x1406801c0` | `ret 0` | does nothing | e.g. `TossSpecificItem` |
 | `0x1406801e0` | `xor al,al; ret` | returns false | e.g. `CanRespawnFromDBNO` |
-| `0x1406801d0` | `mov al,1; ret` | returns true | shared RPC validate for most `Server*` RPCs |
+| `0x1406801d0` | `mov al,1; ret` | returns true | shared validate for most `Server*` RPCs |
 
-We confirmed `0x140680300` is genuinely three bytes in the runtime dump, not a dump artifact. So in the client build the spawn call inside `AFortAthenaSupplyDrop::SpawnPickupFromItemEntry` and inside `ServerCreateBuildingAndSpawnDeco` does nothing, and `ServerCreateBuildingActor`, `TossSpecificItem`, `ServerCraftSchematic`, `ServerAddSimulatedXp` and `ServerSubmitGameplayVote` have no visible effect.
+`0x140680300` is confirmed to be three real bytes in the runtime image. So in the client build, the pickup spawn inside the supply drop, building placement (`ServerCreateBuildingActor`, `ServerCreateBuildingAndSpawnDeco`), `TossSpecificItem`, `ServerCraftSchematic`, `ServerAddSimulatedXp` and `ServerSubmitGameplayVote` have no effect. **The decompile gives the shape of these functions, not the behaviour.** The full inventory has not been swept for every stripped function yet; that sweep is a planned task.
 
-What it means for us: **the decompile gives the shape of these functions but not the behaviour.** The real behaviour (spawn the pickup, place the building, toss the item, grant XP) has to be written from game semantics, the data tables and what the original client shows, not recovered. Workers mark these `STRIPPED` in their evidence notes; at least four are tagged so far, and the inventory has not been swept for the rest (functions whose body bottoms out in one of the stubs above). Those bodies count as "proposed" in the numbers above, but a proposed stripped body is a placeholder, not a recovery.
-
-### 2. Protected second code section
+### Protected second code section
 
 The client has a second `.text` section at `0x148d2c000`–`0x149e4d600`. An earlier snapshot taken about 33 seconds after launch still contained unreadable bytes at `0x1495a4a24` and `0x14998573a`. A later original-client Wine capture at about 61 seconds contains valid instructions at both addresses. A subsequent read of the entire section matched that capture byte for byte. Neither skydiving nor a supply-drop event was needed for this change; this observation does not prove that every protected routine has been recovered.
 
@@ -68,3 +177,19 @@ The client has a second `.text` section at `0x148d2c000`–`0x149e4d600`. An ear
 A broader static scan also found protected destinations referenced by virtual-table slots on ranged-weapon, player-state, player-controller, vehicle and weapon classes. The slot associations are evidence of gameplay-class connections; the exact function names, complete behavior and dedicated-server use have not yet been established.
 
 These routines use scattered blocks and stack-based control-flow transfers, so an ordinary linear disassembly can mistake dispatches for function returns. The later image recovers machine code, not an original dedicated-server implementation or proof of match functionality. Earlier drafts incorrectly treated these calls as no-ops. The updated supply-drop lift is still a low-confidence proposal and is not an integrated, match-verified server implementation.
+
+## Treemap (effort model, not a progress bar)
+
+![Server-first treemap](server-first-treemap-v4.svg)
+
+The treemap is a rough weighted view of the older effort model with client-only work removed. Its native-functions tile still uses the static 1,681 set described above, so read it as an estimate. It does not show whether the vanilla client can connect or whether any feature works. It will be switched to the runtime ledger once the client is in the world. Regenerate with `python3 -I porting/progress/server_first/refresh_wiki.py /path/to/wiki`.
+
+## What happens next
+
+1. Finish the UDP handshake (G3), then the control channel (G4), map join (G5) and a stable 5-minute session (G6).
+2. Add server-side tracing so each run records which functions and RPCs the client really needs.
+3. In parallel: make the server load the Athena Blueprints and the island map; sweep the inventory for stripped functions; sort the 610 drafts into complete, partial and empty-shell.
+4. Then the gameplay systems, in this order: login and spawn, match phases, abilities, inventory, storm, bus, loot, weapons, elimination, harvesting, building, squads, results.
+5. Backend alongside: TLS websocket, game-server API, XMPP and parties, real catalog and content, progression.
+
+Each step is a bounded work package with inputs, steps and a done-check in [`porting/SERVER_FIRST_PLAN.md`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md).
