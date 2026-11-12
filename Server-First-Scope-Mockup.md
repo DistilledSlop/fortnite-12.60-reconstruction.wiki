@@ -128,21 +128,21 @@ None of these is verified with the vanilla client. "Source" says what exists tod
 | System | Server must do | Mainly | Source today |
 |---|---|---|---|
 | Login and spawn | Accept the player, set up player state and team, pick and spawn the pawn, apply cosmetics | Recoverable (code) | 59 overrides located (about 6,600 decompiled lines, no stripped cores), none ported; the names recorded for them were shifted and are being corrected |
-| Match state and phases | Warmup countdown, match start, phase changes, match end | Code + data | Game-mode phase functions located by name; some draft bodies |
+| Match state and phases | Warmup countdown, match start, phase changes, match end | Code + data | **Read in full.** Warmup, aircraft, safe-zone and end-game functions are real code in the client; sequence, conditions and test options written down (card D2). Not ported yet |
 | Bus, jump, glide | Aircraft path, drop zone, jump requests, skydiving, glider, landing | Code + protected | Aircraft event bodies located; skydiving path partly recovered |
-| Inventory and quickbar | Item lists, slots, starting items, equip, drop, ammo | Code + re-create | Drafts; item toss is stripped |
+| Inventory and quickbar | Item lists, slots, starting items, equip, drop, ammo | Code + re-create | Equip, drop, combine and pick-up requests are empty in the client; a design for each is written (card D5). Helpers they call are real |
 | Abilities | Grant abilities and attributes (health, shield), run effects and cues | Data + code + public engine source | Drafts for the ability library |
 | Weapons and damage | Fire checks, hits, projectiles, reload, damage | Code + protected | Drafts; two protected trace routines partly recovered |
-| Health, knock-down, elimination, spectate, win | Apply damage, down state, death, kill feed, placement, winner | Code | Win check and victory/loss grants located; damage path not read yet |
+| Health, knock-down, elimination, spectate, win | Apply damage, down state, death, kill feed, placement, winner | Code + re-create | Alive-player removal, win check and end game are real. The server death sequence is missing from the client and is designed (card D6) |
 | Harvesting | Pickaxe damage to world objects, resource grants | Code + re-create | Some drafts |
-| Building and editing | Place pieces, costs, structural support, edit, repair | Code | Placement body located and confirmed real; drafts of support-system getters |
-| Loot | Floor loot, chests, ammo boxes, supply drops, llamas, pickup spawning | Code + data; supply-drop pickup spawn unverified | Chest loot spawn located; loot tables present in data |
-| Storm | Phases from data, shrinking, damage | Code + data | Two functions hand-decoded |
+| Building and editing | Place pieces, costs, structural support, edit, repair | Code + re-create | Placement is real. Edit (begin, apply, end) and repair requests are empty and designed (card D5) |
+| Loot | Floor loot, chests, ammo boxes, supply drops, llamas, pickup spawning | Code + data | Chest loot spawn located. Both loot tables are complete in the game data (175 tier rows, 1,361 package rows, with weights); rolling rule written (card D4) |
+| Storm | Phases from data, shrinking, damage | Code + data | All storm numbers read from the game data: 10 phases, radii, wait and shrink times, damage (card D4). Phase start function read |
 | Vehicles, water, ziplines | Boats, helicopter, swimming, seats | Code + protected | Some drafts |
 | Season 12 AI | Henchmen, bosses, vaults, keycards | Code + data | Bot manager located |
 | Consumables, traps | Use, effect, placement | Data + code | |
 | Teams and squad features | Revive, reboot, pings, team chat | Code | Some drafts |
-| Match results, XP, quests | Stats, XP, quest progress, report to backend | **Re-create** | XP grant is stripped |
+| Match results, XP, quests | Stats, XP, quest progress, report to backend | Code + re-create | XP grant has a real body. Result reporting to the backend and placement screens designed (cards D6, E) |
 | Replication graph | Performance for 100 players | Public engine source | Not needed for a first match |
 
 ## Limits of recovering from the client
@@ -160,7 +160,19 @@ Epic compiles server-only code out of the shipping client. What remains is the f
 | `0x1406801e0` | `xor al,al; ret` | returns false | e.g. `CanRespawnFromDBNO` |
 | `0x1406801d0` | `mov al,1; ret` | returns true | shared validate for most `Server*` RPCs |
 
-`0x140680300` is confirmed to be three real bytes in the runtime image, so the stubs are real. **But which functions truly end in a stub is less certain than this page used to say.** A re-check on 2026-11-11 found that building placement is *not* stripped: `ServerCreateBuildingActor_Implementation` has a real 143-line body that reaches the engine's actor-spawn function, and so does chest loot (`ABuildingContainer::SpawnLoot`). The earlier draft had followed the wrong function. The remaining suspects (supply-drop pickup spawn, `ServerCreateBuildingAndSpawnDeco`, `TossSpecificItem`, `ServerCraftSchematic`, `ServerAddSimulatedXp`, `ServerSubmitGameplayVote`) are unverified until each is re-checked the same way. Where a function really is stripped, the decompile gives its shape, not its behaviour.
+**Measured on 2026-11-11** (every reflected native function, body behind its script thunk checked byte by byte, including overrides in subclasses):
+
+| Scope | Total | Real body | Empty in the client |
+|---|---|---|---|
+| All reflected native functions | 11,407 | 10,836 | **314** (about 3%) |
+| `Server*` requests (client → server RPCs) | 359 | 259 | **98** |
+| …of those, needed for Battle Royale | | | **24** |
+
+The 24 are: equip item, drop item, combine stacks, pick up (three variants), begin/apply/end edit, repair, material selection, jump from the bus, set in-aircraft, revive, suicide, add/remove map marker, long-use start/end, zipline state, and a few that can stay empty. Each has a written design that names the real helper functions it calls. Earlier versions of this page listed building placement, chest loot and the XP grant as stripped; all three have real bodies.
+
+Two limits remain. The sweep covers reflected functions only; server code with no script binding is checked system by system (that is how the missing server death sequence was found: the function that removes a player from the alive list exists, but nothing on the death path calls it). And a real body can still have a server-only branch removed, so each is read before it is trusted.
+
+Details: [`D5-stubbed-rpcs-and-recreation.md`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D5-stubbed-rpcs-and-recreation.md).
 
 ### Protected second code section
 
@@ -190,8 +202,10 @@ The treemap is a rough weighted view of the older effort model with client-only 
 
 1. Finish the UDP handshake (G3), then the control channel (G4), map join (G5) and a stable 5-minute session (G6).
 2. Add server-side tracing so each run records which functions and RPCs the client really needs.
-3. In parallel: make the server load the Athena Blueprints and the island map; sweep the inventory for stripped functions; sort the 610 drafts into complete, partial and empty-shell.
+3. In parallel: make the server load the Athena Blueprints and the island map; sort the 610 drafts into complete, partial and empty-shell. (The sweep for empty functions is done.)
 4. Then the gameplay systems, in this order: login and spawn, match phases, abilities, inventory, storm, bus, loot, weapons, elimination, harvesting, building, squads, results.
 5. Backend alongside: TLS websocket, game-server API, XMPP and parties, real catalog and content, progression.
+
+The analysis for match flow, session setup, game data, the empty requests, combat and elimination, and the remaining backend work is written up as design cards in [`porting/server_systems/`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_systems); implementation works from those.
 
 Each step is a bounded work package with inputs, steps and a done-check in [`porting/SERVER_FIRST_PLAN.md`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md).
