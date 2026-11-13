@@ -44,6 +44,16 @@ The launcher reports helper readiness separately from whether the game process i
 
 *Brutus’s final Ghost mission after switching from Shadow through the original client. Both native requests returned HTTP 200 and the selected mission displayed IN PROGRESS. This probe used an eligible test profile; gameplay-earned completion and reward presentation remain unverified.*
 
+## Build your Maya
+
+![The original client confirms Maya’s permanent hairstyle upgrade](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/maya-hairstyle.png)
+
+*Maya’s hairstyle upgrade completed through the original game UI and now shows UPGRADE FINALIZED.*
+
+![Maya’s custom scarf color is finalized in the original client](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/maya-scarf.png)
+
+*The custom color picker also saves and finalizes the scarf. Both upgrades and preview saving returned HTTP 200, and the lobby displayed the chosen appearance. These captures use an eligible test profile; earning the keys through native gameplay remains unverified. Backend [commit 9e04cda4](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/commit/9e04cda4) passed 370 tests.*
+
 ## Two-client verification
 
 ![Two original clients share a party through the local backend](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/party.png)
