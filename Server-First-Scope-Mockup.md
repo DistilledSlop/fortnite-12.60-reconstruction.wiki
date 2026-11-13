@@ -2,11 +2,13 @@
 
 **Current focus of the project.** The long-term goal is still to reconstruct the whole 12.60 client and server. That was taking too long, so the working target is now narrower: the **original, unmodified 12.60 client** (run under Wine) signs in to our backend, uses the lobby, matchmakes, joins our UE dedicated server and plays a Battle Royale match. The client brings its own UI, rendering, audio and content. We build the backend services and the authoritative game server.
 
-This page is the status of that target, updated 2026-11-13. The task list that workers follow is [`porting/SERVER_FIRST_PLAN.md`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md) in the repository.
+This page is the canonical maintained status and work plan, updated 2026-11-13. Repository system cards and probe reports contain the supporting evidence.
 
-## Where we are in one paragraph
+## Current checkpoint
 
-The original client reaches the lobby, joins the real Apollo map and plays through warmup, aircraft and storm phases. In the latest two-client run both clients joined, received gameplay cues without the earlier serialization failures, and jumped from the bus under client input. The second client then disconnected because a streaming map was missing from the server stage; the missing tiles are now staged, with another run pending. Both characters also used a hardcoded default hero instead of their selected locker outfits; that bridge is being implemented. Harvesting, building, loot, combat, complete match results and lobby return still need end-to-end verification. Registered server matchmaking builds and passes a native registration smoke test, but registered client joins remain unverified.
+The dedicated server build `20261113-140804-server.log` includes the original player-name codec and setter/cache lifecycle; 19 PlayerState/FString archive checks passed in `generated/runs/20261113-player-name-selftest-1/`. Original-client remote labels remain unverified. The two-client RPC-recorder run `20261113-rpc-trace-name-two-profile-1` was stopped and is invalid: its launcher repeated `exec` between arguments and booted `/Engine/Maps/Entry` instead of Apollo. It provides no RPC or original-client name acceptance. The launcher was corrected and its argument round-trip validated; original-client labels and live trace acceptance remain pending.
+
+In `20261113-apollo-complete-two-profile-1`, two registered clients joined, stayed connected beyond the earlier missing-package failure, skydived and landed. All 649 Apollo map roots and their hard-import closure were staged; distinct CID001/CID002 selections reached authoritative parts binding and rendered distinct characters. This does not prove arbitrary cosmetics, client-side landing animation, teams or complete match play. Registered startup, heartbeat, admission and profile transport are integrated; result emission, awards and return to lobby remain unverified. Gameplay tag dictionary parity was observed (`011ff934`, 17,696 nodes); the earlier cue/remote ASC serialization failures did not recur in the two-client tag run. Movement and bus timing, remote pickaxe pose, POI discovery and network warnings remain open. The user has offloaded remote pickaxe research to Fable; do not duplicate that research with agents.
 
 ## Progress gates
 
@@ -14,22 +16,22 @@ A gate counts only when the vanilla client does it in a recorded run. Results fr
 
 | Gate | What it means | State | Evidence |
 |---|---|---|---|
-| G0 | Client boots under Wine, signs in, reaches the BR lobby | **Passed**, using two temporary in-memory patches (TLS check off, AppES exit suppressed) | [ORIGINAL_CLIENT.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/ORIGINAL_CLIENT.md) |
+| G0 | Client boots under Wine, signs in, reaches the BR lobby | **Passed**, using two temporary in-memory patches (TLS check off, AppES exit suppressed) | [ORIGINAL_CLIENT.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/notes/ORIGINAL_CLIENT.md) |
 | G1 | Lobby works: locker, item shop, Battle Pass, V-Bucks | **Mostly passed** (see backend table) | locker and purchase probe notes in `porting/` |
-| G2 | Play: ticket, queue, session, key, join; client sends UDP to our server | **Passed** on a plaintext loopback websocket; the TLS websocket fails | [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/MATCHMAKING_PROBE.md) |
+| G2 | Play: ticket, queue, session, key, join; client sends UDP to our server | **Passed** on a plaintext loopback websocket; the TLS websocket fails | [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/notes/MATCHMAKING_PROBE.md) |
 | G3 | UDP connection handshake completes | **Passed 2026-11-11** (vanilla client, runs 1 to 6). The challenge, ack and connection creation already worked with the float patch; the restart loop came from the client's Oodle packet bit, now handled by an engine stand-in plus an in-memory cvar patch (diagnostic). | same, and [wire findings](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/A-wire-findings.md) |
 | G4 | Control channel: Hello, Challenge, Login, Welcome | **Passed 2026-11-11.** Hello (network version 683914758 matches), encryption token answered, AES packets decrypt, Login received, `Welcomed by server (Level: /Game/Maps/FortniteEmptyDedicated, Game: /Script/FortniteGame.FortGameModeAthena)` in the client log. Two stock checks bypassed for the original client (unique id type, Null-subsystem registration) until the original `PreLogin`/`Login` are ported. | [A-wire-findings.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/A-wire-findings.md) |
-| G5 | Client loads the map and joins; no checksum or object-path errors | **Passed 2026-11-12 for checksums.** Welcomed, loaded `/Game/Maps/FortniteEmptyDedicated`, `ReceivedJoin`, client holds a `FortPlayerControllerAthena`, 0 `NetChecksumMismatch`. The four class checksums now equal the client's (controller 944441294, pawn 2681584166, game state 2463825438, player state 3459852286). Cause was our generator output: `NotReplicated` struct members counted, bitfield bytes packed together, plain `UClass*` arrays emitted as `TSubclassOf`. **Still open:** one `SerializeNewActor failed to find/spawn actor` (channel 5, actor not yet identified). | [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/MATCHMAKING_PROBE.md) (2026-11-12 section), [D2-match-flow.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md) |
-| G6 | Client stays in the world 5 minutes with a pawn it can control | **Passed on the real map (2026-11-13).** The client joined our server on `Apollo_Terrain` (all 87 sublevels loaded), stayed connected for the whole 356 s test (closed only when the run was stopped), the pawn stands on the spawn island and moved about 2,400 units under scripted input, and the player character renders. Earlier (runs 26/27) the same was shown on the empty map without ground. Caveats: the view is dark (no server-driven lighting) and a client segfault in the software GPU driver kills about every third client launch. Analysis done: test mode identified (`?RequiredPlayers=1?PauseWarmup` holds the client on the warmup island); spawn inventory and the 31 default abilities listed | [G6_CONTROLLER_PROBE_FIX.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/G6_CONTROLLER_PROBE_FIX.md), [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/MATCHMAKING_PROBE.md), [D2-match-flow.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md), [C-world-classes-and-abilities.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/C-world-classes-and-abilities.md) |
-| G7 | Match flow: warmup, bus, jump, glide, land, storm | **Mostly passed (2026-11-13).** Warmup, bus, forced skydive and landing on the island; storm circles from the map data advance (phases 1 to 4 in a sped-up test) with "STORM EYE SHRINKING" on the HUD; storm damage lowers health on the HUD to 0. Client-driven bus jumps were observed for both clients in `20261113-tag-parity-two-client-3`; deploy/landing and complete death flow still need verification. | [SERVER_FIRST_PLAN.md §11](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md) |
-| G8 | Core loop: pickaxe, harvest, build, loot, shoot, damage, elimination, win | **Partly run (2026-11-13).** Pickaxe and building tool are held in the hand, the build preview appears, health and shield show on the HUD. Open: the build preview stays red (placement refused), harvesting, shooting, damage, loot, elimination, victory. Plans: [combat](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G8-combat-plan.md), [loot](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G8-loot-plan.md). | [SERVER_FIRST_PLAN.md §11](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md) |
-| G9 | Match ends, client returns to lobby, results saved | Not run yet. **Partly implemented:** a death sequence and a solo winner path exist in the server code (to be merged into one); the backend already stores results and progression. Plan: [G9-match-end-plan.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G9-match-end-plan.md). | [G9-match-end-plan.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G9-match-end-plan.md) |
-| G10 | Several vanilla clients in one match (party, teams) | **Not passed.** Both original clients joined and jumped from the bus in `20261113-tag-parity-two-client-3`. The earlier gameplay cue and remote ASC serialization failures did not recur after exact gameplay tag dictionary recovery. Client two disconnected after 22 seconds because streaming tile E4 was absent from the server stage. All streaming roots are now staged; a repeat run and correct per-player locker appearances remain pending. Party/team match behavior is unverified. | [SERVER_FIRST_PLAN.md §11](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md) |
+| G5 | Client loads the map and joins; no checksum or object-path errors | **Passed 2026-11-12 for checksums.** Welcomed, loaded `/Game/Maps/FortniteEmptyDedicated`, `ReceivedJoin`, client holds a `FortPlayerControllerAthena`, 0 `NetChecksumMismatch`. The four class checksums now equal the client's (controller 944441294, pawn 2681584166, game state 2463825438, player state 3459852286). Cause was our generator output: `NotReplicated` struct members counted, bitfield bytes packed together, plain `UClass*` arrays emitted as `TSubclassOf`. **Still open:** one `SerializeNewActor failed to find/spawn actor` (channel 5, actor not yet identified). | [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/notes/MATCHMAKING_PROBE.md) (2026-11-12 section), [D2-match-flow.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md) |
+| G6 | Client stays in the world 5 minutes with a pawn it can control | **Passed on the real map (2026-11-13).** The client joined our server on `Apollo_Terrain` (all 87 sublevels loaded), stayed connected for the whole 356 s test (closed only when the run was stopped), the pawn stands on the spawn island and moved about 2,400 units under scripted input, and the player character renders. Earlier (runs 26/27) the same was shown on the empty map without ground. Caveats: the view is dark (no server-driven lighting) and a client segfault in the software GPU driver kills about every third client launch. Analysis done: test mode identified (`?RequiredPlayers=1?PauseWarmup` holds the client on the warmup island); spawn inventory and the 31 default abilities listed | [G6_CONTROLLER_PROBE_FIX.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/G6_CONTROLLER_PROBE_FIX.md), [MATCHMAKING_PROBE.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/notes/MATCHMAKING_PROBE.md), [D2-match-flow.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md), [C-world-classes-and-abilities.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/C-world-classes-and-abilities.md) |
+| G7 | Warmup, bus, jump, glide, land, storm | **Partial.** Warmup, aircraft, forced exit, landing and storm phases/damage observed; both client jump inputs reached the handler. Client-driven glide/deploy, animation and complete death flow need direct verification. | [Match flow](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md) |
+| G8 | Pickaxe, harvest, build, loot, combat, elimination and victory | **Open.** Selected pieces have been exercised, but the complete loop is unverified. | [Combat](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G8-combat-plan.md), [loot](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G8-loot-plan.md) |
+| G9 | Match ends, client returns to lobby, results saved | **Open.** Death/end code and backend result support exist; the complete round trip is unverified. | [Match end](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G9-match-end-plan.md) |
+| G10 | Several vanilla clients in one match, including party and teams | **Open.** Two registered clients joined, stayed connected and landed in the full-map two-profile run with distinct character bindings; party/team gameplay and full match completion are unverified. | `generated/runs/20261113-apollo-complete-two-profile-1/` (local evidence) |
 | G11 | No temporary patches; TLS websocket works | **Practical ProjectChrono launcher path available.** Selected-CA trust and rejection of a different untrusted certificate are recorded. The historical unchanged-binary, zero-patch criterion remains open; diagnostic gameplay runs do not prove that criterion. | [G11-removing-client-patches.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G11-removing-client-patches.md) |
 
-G3 to G6 are the critical path. Gameplay cannot be tested with the vanilla client before G6, so gameplay source written before then is unverified.
+G6 now enables gameplay tests. A built implementation or a partial scenario does not pass a gate.
 
-### G6: the controller probe and its fix
+### Historical G6 controller probe investigation
 
 The client's readiness check runs inside the original executable, so the only way to see which condition fails is to read the controller object from the running client's memory. The probe for that (`porting/tools/pc_probe.py`) found 0 controllers in runs 6 to 9.
 
@@ -37,7 +39,7 @@ The client's readiness check runs inside the original executable, so the only wa
 - **Fix:** table starts are now taken from constructor `lea` references. All 16 player-controller tables share one per-tick driver (`0x1423bc750`) at slot `+0x1570`, which gives a single test for every controller class.
 - **New finding:** that driver has two conditions before the readiness check even runs (an object at `+0x220`, and a flag bit at `+0x658`). The earlier notes missed them, and they explain why the check's log lines never appeared.
 - **Validation plan:** prove the probe on the lobby controller first, in the same run, before trusting a match scan.
-- **State:** static analysis only. Not yet run against a live client.
+- **Historical state at the time of that investigation:** static analysis only. Later G6 runs passed as shown above; this probe note does not describe a current blocker.
 
 Full write-up: [G6_CONTROLLER_PROBE_FIX.md](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/G6_CONTROLLER_PROBE_FIX.md).
 
@@ -64,7 +66,7 @@ Full write-up: [G6_CONTROLLER_PROBE_FIX.md](https://github.com/DistilledSlop/for
 | Parties over HTTP | Implemented; partly client-verified | Original create returns 200; nested root and member-meta updates return 204. Captain join approvals/rejections and flat member notification DTOs are implemented and tested. Leaving preserves online presence; succession emits a promotion notification. Disconnect/reconnect notifications now follow the recovered client readers and have backend tests. Two original clients now exchange a successfully decoded invitation, displayed with ACCEPT/REJECT controls. ACCEPT currently fails in QueryPartyJoinabilityById after party GET 200, before a join POST. Member-only metadata writes no longer silently advance the party revision. Joining, reconnect UI verification and voice conferences remain open; party state is process-local. |
 | XMPP (presence, party messages, push notifications) | Implemented; partly client-verified | Authentication/binding/session/presence and live friend request delivery observed with diagnostic TLS bypass. One original client received a scripted peer whisper and sent an exact reply. Original Party- room naming and composite nicknames are now implemented and backend-tested; two original clients now complete presence and display each other online; reconnect and their chat/party flows remain unverified. |
 | Matchmaking: ticket, queue websocket, session, key, join | Verified | Plaintext loopback websocket only |
-| Game-server-facing API (server registration, heartbeat, results, server-side profile commands) | Implemented | HTTP/WebSocket tests cover registration, lease, admission, loadouts, durable result retries and XP/stats. Native server integration and complete match round-trip remain pending; each registration represents one match. |
+| Game-server-facing API (server registration, heartbeat, results, server-side profile commands) | Implemented | HTTP/WebSocket tests cover registration, lease, admission, loadouts, durable result retries and XP/stats. Native registration, admission and profile transport are integrated, and two registered clients joined. Native result emission and the complete match round trip remain unverified; each registration represents one match. |
 | Stats, leaderboards, tournaments, Creative discovery, Save the World | Partial | StatsV2 counters and native batch-query contracts from trusted results are implemented; original batch requests return 200 on both clients. Nonempty Career UI results need verification. Leaderboards, tournaments, Creative discovery and Save the World remain outside the current BR backend scope. |
 | Voice chat, QoS pings | Missing | The client reaches the lobby and queue without them |
 | Party and lobby beacons | Missing | Not needed for a solo join so far: the client went from the join call straight to the game port |
@@ -75,21 +77,20 @@ Details: [backend README](https://github.com/DistilledSlop/fortnite-12.60-recons
 
 | Item | State |
 |---|---|
-| Linux dedicated server builds | Yes. Last full recorded build and test checkpoint covered 3,058 recovered bodies; later source is not covered by it |
+| Linux dedicated server builds | Yes. Build/stage `20261113-140804-server.log` includes the player-name codec and passed 19 runtime class/archive checks. The older 3,058-body checkpoint covers only its historical source snapshot. |
 | Native classes generated from the client's reflection data | 4,617 classes. On the wire, the four core Athena classes (controller, pawn, game state, player state) match the vanilla client. The offline model (`class_checksum.py`) still disagrees for `FortGameStateAthena`, so trust the client's value; other classes are unchecked at runtime |
 | Network setup for the vanilla client (packet magic header, AES handler, version override, session key, Oodle off) | Working against the vanilla client through Welcome and Join (Oodle off by an in-memory cvar patch, plus two stock checks bypassed; see G4) |
 | Our rebuilt Linux client joining our server (empty map, Apollo terrain, Athena pawn) | Yes, headless |
-| Original game-mode logic: login rules, spawning, match phases, bus, storm, inventory, weapons, building, loot, eliminations | **None running.** The game mode is a short hand-written stand-in that spawns a pawn |
-| Server loading the real island map with its sub-levels and Blueprints | No |
+| Gameplay and real island | The real Apollo map, match phases, inventory and other gameplay slices run; completeness and original-server parity remain unverified. See the gates and interaction coverage below. |
 
 ## Why the old function counts were misleading
 
 Earlier versions of this page measured the server as "1,110 native functions remaining" (later 830, then 802). That number should not be used as a plan or as a percentage. What we found:
 
-1. **It only counts Blueprint-visible functions.** The inventory has 14,391 reflected functions. The server's real control flow is in plain C++ virtual functions that are not in that list. A trace of one join found **59 such functions on the five core Athena classes** that the engine called (pre-login, login, post-login, game init, match start, pawn spawn, possession and others). None is ported and none was in the 1,110. The Athena game mode has only 9 functions in the whole "high-evidence" set.
+1. **It only counts Blueprint-visible functions.** The inventory has 14,391 reflected functions. The server's real control flow is in plain C++ virtual functions that are not in that list. A trace of one join found **59 such functions on the five core Athena classes** that the engine called (pre-login, login, post-login, game init, match start, pawn spawn, possession and others). Those bodies were not in the 1,110; their present implementation status must be checked individually. The Athena game mode has only 9 functions in the whole "high-evidence" set.
 2. **Most "ported" entries are wrappers.** Of 5,684 entries marked ported, 3,808 are argument-unpacking thunks and 626 are member fields. They are needed, but they are not game behaviour.
 3. **Some server logic is not in the client at all** (see "Stripped server logic" below). A port of such a function is an empty shell.
-4. **Drafts are not code.** About 610 draft bodies exist for the high-evidence set. They are uncompiled proposals, many marked low-confidence or partial. None has been built or run.
+4. **Drafts are not code.** About 610 draft bodies exist for the high-evidence set. They are uncompiled proposals, many marked low-confidence or partial. At that snapshot they had not been built or run; assess each current body independently.
 5. **Static relevance is a guess.** 5,541 functions have unresolved relevance. Only a trace of a real match shows what is needed.
 6. **A function is not a unit of effort.** A one-line getter and the 1,300-line storm-phase function each count as one.
 
@@ -101,7 +102,7 @@ The static numbers, for reference only (snapshot of `porting/server_scope/functi
 | Unresolved (treated as possibly needed) | 5,541 | 2,484 | 3,057 |
 | Judged not needed (client-only, cosmetic, UI) | 7,169 | 1,345 | 5,824 |
 
-Progress is now measured by the gates above, by the system list below, and (once the client is in the world) by a runtime ledger of what the server was actually asked to do.
+Progress is now measured by the gates above, by the system list below, and, as tracing coverage improves, by a runtime ledger of what the server was actually asked to do.
 
 ## Three kinds of remaining work
 
@@ -113,7 +114,7 @@ The code is in the client and can be decompiled. This covers everything that run
 
 ### 2. Recoverable from the game data
 
-Blueprint logic and tables in the paks: the Athena game mode, game state, controller and pawn Blueprints; abilities and gameplay effects; playlists; storm timings; loot tables; weapon and building stats; the placement of chests, floor loot and vehicles in the map. Nothing to reverse here. The work is making our server load and run these assets, which it cannot do yet.
+Blueprint logic and tables in the paks: the Athena game mode, game state, controller and pawn Blueprints; abilities and gameplay effects; playlists; storm timings; loot tables; weapon and building stats; the placement of chests, floor loot and vehicles in the map. Nothing to reverse here. The work is making our server load and run these assets, whose loading and execution must be validated for each system.
 
 ### 3. Must be re-created
 
@@ -132,30 +133,6 @@ For each re-created behaviour we answer the same questions before writing code:
 8. How do we test it with the vanilla client?
 
 Where we look, most trusted first: the 12.60 executable; the 12.60 paks; a live run with the vanilla client (what it sends, logs and shows); public Unreal Engine 4.24 to 4.26 source for engine systems; header dumps of other Fortnite versions for names only; public community documentation of the era's API and recorded 12.x gameplay as leads to verify.
-
-## Game systems the server needs
-
-None of these is verified with the vanilla client. "Source" says what exists today.
-
-| System | Server must do | Mainly | Source today |
-|---|---|---|---|
-| Login and spawn | Accept the player, set up player state and team, pick and spawn the pawn, apply cosmetics | Recoverable (code) | 59 overrides located (about 6,600 decompiled lines, no stripped cores), none ported; the names recorded for them were shifted and are being corrected |
-| Match state and phases | Warmup countdown, match start, phase changes, match end | Code + data | **Read in full.** Warmup, aircraft, safe-zone and end-game functions are real code in the client; sequence, conditions and test options written down (card D2). Not ported yet |
-| Bus, jump, glide | Aircraft path, drop zone, jump requests, skydiving, glider, landing | Code + protected | Aircraft event bodies located; skydiving path partly recovered |
-| Inventory and quickbar | Item lists, slots, starting items, equip, drop, ammo | Code + re-create | Equip, drop, combine and pick-up requests are empty in the client; a design for each is written (card D5). Helpers they call are real |
-| Abilities | Grant abilities and attributes (health, shield), run effects and cues | Data + code + public engine source | Drafts for the ability library |
-| Weapons and damage | Fire checks, hits, projectiles, reload, damage | Code + protected | Drafts; two protected trace routines partly recovered |
-| Health, knock-down, elimination, spectate, win | Apply damage, down state, death, kill feed, placement, winner | Code + re-create | Alive-player removal, win check and end game are real. The server death sequence is missing from the client and is designed (card D6) |
-| Harvesting | Pickaxe damage to world objects, resource grants | Code + re-create | Some drafts |
-| Building and editing | Place pieces, costs, structural support, edit, repair | Code + re-create | Placement is real. Edit (begin, apply, end) and repair requests are empty and designed (card D5) |
-| Loot | Floor loot, chests, ammo boxes, supply drops, llamas, pickup spawning | Code + data | Chest loot spawn located. Both loot tables are complete in the game data (175 tier rows, 1,361 package rows, with weights); rolling rule written (card D4) |
-| Storm | Phases from data, shrinking, damage | Code + data | All storm numbers read from the game data: 10 phases, radii, wait and shrink times, damage (card D4). Phase start function read |
-| Vehicles, water, ziplines | Boats, helicopter, swimming, seats | Code + re-create | Enter, exit, seats and controls are real. The vehicle spawner and the server's receive path for vehicle movement are empty; design written ([card](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D14-D16-vehicles-ai-quests.md)). Planned after the first full match |
-| Season 12 AI | Henchmen, bosses, vaults, keycards | Code + data | Bot controller, bot manager and spawners are real code. The cost is navigation data and behaviour-tree assets on the server ([card](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D14-D16-vehicles-ai-quests.md)). Planned last |
-| Consumables, traps | Use, effect, placement | Data + code | |
-| Teams and squad features | Revive, reboot, pings, team chat | Code | Some drafts |
-| Match results, XP, quests | Stats, XP, quest progress, report to backend | Code + re-create | XP grant has a real body. Result reporting to the backend and placement screens designed (cards D6, E) |
-| Replication graph | Performance for 100 players | Public engine source | Not needed for a first match |
 
 ## Limits of recovering from the client
 
@@ -180,7 +157,7 @@ Epic compiles server-only code out of the shipping client. What remains is the f
 | `Server*` requests (client → server RPCs) | 359 | 259 | **98** |
 | …of those, needed for Battle Royale | | | **24** |
 
-The 24 are: equip item, drop item, combine stacks, pick up (three variants), begin/apply/end edit, repair, material selection, jump from the bus, set in-aircraft, revive, suicide, add/remove map marker, long-use start/end, zipline state, and a few that can stay empty. Each has a written design that names the real helper functions it calls. Earlier versions of this page listed building placement, chest loot and the XP grant as stripped; all three have real bodies.
+The 24 are: equip item, drop item, combine stacks, pick up (three variants), begin/apply/end edit, repair, material selection, jump from the bus, set in-aircraft, revive, suicide, add/remove map marker, long-use start/end, zipline state, and a few that can stay empty. Each has a written design that names the real helper functions it calls. Some real bodies contain only guards or have missing server-only branches: building placement in particular must be recreated as described in the R4 card. Re-check the actual override and callees before calling a body complete.
 
 Two limits remain. The sweep covers reflected functions only; server code with no script binding is checked system by system (that is how the missing server death sequence was found: the function that removes a player from the alive list exists, but nothing on the death path calls it). And a real body can still have a server-only branch removed, so each is read before it is trusted.
 
@@ -204,31 +181,159 @@ A broader static scan also found protected destinations referenced by virtual-ta
 
 These routines use scattered blocks and stack-based control-flow transfers, so an ordinary linear disassembly can mistake dispatches for function returns. The later image recovers machine code, not an original dedicated-server implementation or proof of match functionality. Earlier drafts incorrectly treated these calls as no-ops. The updated supply-drop lift is still a low-confidence proposal and is not an integrated, match-verified server implementation.
 
-## What we learned on 2026-11-13
-
-Most problems after G6 had one of a few causes. They are listed with their fixes in [section 11 of the plan](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md):
-
-- **Missing constructor defaults.** Our generated classes do not set the default values the original C++ constructors set (for example "this actor replicates", "no structure limit = -1", "last storm phase = none"). The client keeps the original values, so the two sides disagree: weapons did not appear, the storm stopped after its first phase, building was refused. A new tool reads the original constructors in the client executable and recovers these values: 6,440 values for 1,657 classes. The next step applies them all at server start instead of fixing them one by one.
-- **Objects the client expects by name.** Health showed 1 because the server created the health attributes under different names than the client expects. They now use the original names and the HUD shows 100.
-- **Blueprint versus native classes.** The character stood in a reference pose because the server spawned the plain C++ pawn, which has no animation blueprint, instead of the original `PlayerPawn_Athena` Blueprint. The Blueprint pawn crashed the server because our engine cannot decode Fortnite's compressed animations; the server now skips that decoding (it does not need the poses). Being tested.
-- **Engine and gameplay-ability wire formats.** The client's engine differs from stock UE 4.25 in places. The server now skips the class checks for engine classes and writes Fortnite's extended gameplay-effect data, which fixed a disconnect and a replication error.
-
-Detailed plans written the same day for less experienced implementers: [combat](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G8-combat-plan.md), [loot](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G8-loot-plan.md), [match end and results](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G9-match-end-plan.md).
-
 ## Treemap (effort model, not a progress bar)
 
 ![Server-first treemap](server-first-treemap-v4.svg)
 
-The treemap is a rough weighted view of the older effort model with client-only work removed. Its native-functions tile still uses the static 1,681 set described above, so read it as an estimate. It does not show whether the vanilla client can connect or whether any feature works. It will be switched to the runtime ledger once the client is in the world. Regenerate with `python3 -I porting/progress/server_first/refresh_wiki.py /path/to/wiki`.
+The treemap is a rough weighted view of the older effort model with client-only work removed. Its native-functions tile still uses the static 1,681 set described above, so read it as an estimate. It does not show whether the vanilla client can connect or whether any feature works. Switch it to the runtime ledger only when B3 coverage supports that use. Regenerate with `python3 -I porting/progress/server_first/refresh_wiki.py /path/to/wiki`.
 
-## What happens next
+## Runtime evidence and interaction coverage
 
-1. G6 is passed and G7 mostly. Next: apply the recovered constructor defaults at server start, confirm the Blueprint pawn animates, fix building placement, then combat, loot, match end and two clients, in the order of [section 11.3 of the plan](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md).
-2. Add server-side tracing so each run records which functions and RPCs the client really needs.
-3. In parallel: make the server load the Athena Blueprints and the island map; sort the 610 drafts into complete, partial and empty-shell. (The sweep for empty functions is done.)
-4. Then the gameplay systems, in this order: login and spawn, match phases, abilities, inventory, storm, bus, loot, weapons, elimination, harvesting, building, squads, results.
-5. Backend alongside: TLS websocket, game-server API, XMPP and parties, real catalog and content, progression.
+The declaration inventory covers 908 RPCs and 1,961 replicated fields in the recovered metadata domain; these are declarations, not behavioral exhaustiveness. For each flow record action and preconditions, incoming request or trigger, authority checks and writes, per-recipient replication/RPCs, client consumer and visible result. Separate recovery, implementation, observation and parity. Unknown is unverified; an unobserved RPC is not automatically missing or unnecessary.
 
-The analysis for match flow, session setup, game data, the empty requests, combat and elimination, and the remaining backend work is written up as design cards in [`porting/server_systems/`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_systems); implementation works from those.
+| Flow | Evidence and remaining checks |
+|---|---|
+| Join and replication | Two joins and continued play in the full-map two-profile run. Initial actor/property sequence, rejected requests, missing references, late join and reconnect remain open. |
+| Locker and spawn | CID001/CID002 bound and rendered in that run. Verify variants, respawn, reversed join order and per-recipient field receipt. |
+| Names | Codec, setter and caches integrated and 19 runtime checks passed. Verify original-client remote labels and recover cover-name/cache branches. |
+| Aircraft and movement | Both client jump inputs reached the handler; forced exit and landing occurred. Compare paired bus clocks/positions, recover custom airborne physics and dependent hooks, authoritative velocity and correction; measure owner/observer error. Client-position acceptance alone is not movement parity. |
+| Equipment | `CurrentWeapon` skips the owner; `WeaponData` is initial-only. Complete equip/attachment lifecycle and test both join orders and observers. Fable owns the remote pickaxe research. |
+| POI and streaming | 649 roots staged and earlier kick did not recur. Authority POI manager/update, per-player discovery transitions, quest persistence and actual map/minimap labels remain open. |
+| Lighthouse timing | Material animation observed; clock/phase source remains unknown. Compare at a common time before asserting a sync defect. |
+| Connection and departure | Earlier missing-package kick had a staging cause; quieter run still reported high RTT and render hitches. Investigate warning trigger, tick delays, timeouts, loss/reordering, cleanup and reconnect; rendering cost is not a proven explanation. |
 
-Each step is a bounded work package with inputs, steps and a done-check in [`porting/SERVER_FIRST_PLAN.md`](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/SERVER_FIRST_PLAN.md).
+Also establish contracts and scenario evidence for inventory grants, pickups, drops and full-bar swaps; ability activation/rejection; fire, hits, health, shield and cues; harvest; building/edit/repair; storm and elimination; DBNO, spectating and respawn; teams and parties; winner/results delivery, durable backend updates and lobby return. Exercise owner and observer, reversed join order, initial state and later mutations, delayed asset/NetGUID resolution, relevancy and streaming transitions, late joins, repeated and invalid requests, delayed/lost messages and disconnect/reconnect as applicable. Record undefined cases rather than inventing behavior. Original-client compatibility and fidelity to unavailable original-server logic are separate claims.
+
+The opt-in `-FortniteNetworkTrace=<absolute file>` or `FN_NETWORK_TRACE=1` recorder and `runtime_report.py` cover selected server receive/send stages: `invoked` is before `ProcessEvent`, `queued` and `submitted` are local handoffs. None proves successful behavior, acknowledgement, client receipt or application. Replicated properties, generic native calls, Blueprint-only behavior and backend exchanges are outside its coverage. B1 and B3 remain incomplete.
+
+## Work packages
+
+Each package is bounded to its named task; agree file ownership before starting, and only one worker owns native integration/build at a time. Cards in [server_systems](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/server_systems) contain findings and designs; inspect the relevant card rather than repeating analysis. Prioritize the open interaction checks above and G8/G9/G10; the historical sequencing below describes scope, not a claim that all earlier work is outstanding.
+
+### A — wire and world entry
+
+A1 handshake (G3), A2 control channel/Welcome (G4), A3 map load and Join (G5), A4 five-minute controllable pawn (G6): recorded results are in the gate table. Retain regressions and unresolved G5 actor spawn issue; see [wire findings](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/A-wire-findings.md), [matchmaking probe](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/notes/MATCHMAKING_PROBE.md) and [match flow](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md).
+
+A1 acceptance was an accepted connection followed by a correctly parsed non-handshake packet; A2 required server `NMT_Welcome` and client Welcome; A3 required Join and loading-screen drop or an exact rejection list; A4 required five minutes walking with HUD, screenshot and both logs. For regressions, capture handshake packets and inspect connection creation/close/connectionless cases; compare bit layout, float timestamp/HMAC input, `SecretId`, sequence, magic header, AES and Oodle against the binary and UE 4.25/4.26. Keep the handshake patch behind `UseFortniteHandshake()` and run `server/smoke_join.sh`. Log Hello version, endian and encryption-token length, never tokens; verify AES acknowledgement and decryption and identify 4.25/4.26 packet differences from the binary. Verify map and game-mode paths, expected Blueprint actors and static-path resolution; keep invented actors off original-client replication. Record checksum, NetGUID and class-resolution failures with client/server values. For connection/readiness regressions enumerate first-minute RPCs and the client-side HUD/loading flags, then fix disconnect reasons in order. These are regression instructions, not a claim that passed gates need reimplementation.
+
+### B — runtime evidence
+
+- **B1:** Extend opt-in tracing beyond the present RPC handoffs to received RPC identity/size/connection, native UFunction calls, skipped undeclared native import names and first use of generated stubs. A trace plus category report is the initial check; establish coverage and client outcomes separately.
+- **B2:** Group client network, replication, Fortnite, ability, streaming and load warnings by category, timestamps and example without tokens or account IDs.
+- **B3:** Merge traces into a function ledger with first gate and missing/stub/draft/built/verified state, joined to static inventory, manifest and drafts. Neither a ledger nor tracing alone demonstrates behavior.
+
+B1's initial acceptance is JSON-lines tracing from a reconstructed-client join and category counts from `python3 -I porting/server_scope/runtime_report.py <trace>`; log first use of each stub and counts for native calls, not every call. Current selected RPC handoffs do not meet the full requirement. B2 groups `LogNet`, `LogNetPackageMap`, `LogRep`, `LogNetTraffic`, `LogFort*`, `LogAbilitySystem`, `LogStreaming` and `LogLoad` with first/last time and example. B3 owns `server_scope/runtime_required.jsonl` and its README; join `functions.jsonl`, `behavior/MANIFEST.json` and draft records. The ledger covers observed requirements only and is not an exhaustive list of unobserved behavior.
+
+### C — world and data
+
+- **C1:** Validate cooked Athena game mode, state, controller, pawn and playlist loading and default objects; investigate missing native superclass declarations and dependencies.
+- **C2:** Audit required Apollo streamed levels, collision, starts, spawners and POIs and determine how streaming is driven. Full root staging is observed, not complete world behavior.
+- **C3:** Check playlist class, data tables, safe-zone rows and timing/radius/damage, loot tables and row counts, player and team limits; retain generated evidence and a short summary. Consult C-world and D4 cards.
+
+C1's acceptance is successful loading and default-object construction for `Athena_GameMode`, `Athena_GameState`, `Athena_PlayerController`, `PlayerPawn_Athena`, and `Playlist_DefaultSolo`. Probe hard dependencies and collect `Skipping import Function`, `Could not find class`, `Missing Dependency` and `RF_NeedLoad` errors. C2 records each of the original 87 streamed levels as loaded or failed with first error and server necessity yes/no/unknown, using `streamed_levels_inventory.md` and `map_compatibility.md`; identify whether world managers replicate streaming or it is client-driven. C3 writes its headless playlist report under `generated/gamedata/` and a short `gamedata_summary.md`.
+
+### D — gameplay systems
+
+D0 classified reflected natives; inspect C++-only and protected bodies per system, distinguishing a real effect from a guard or incidental stub call. Triage old drafts as complete, partial, stripped-shell or out of scope before relying on them. Every system starts with the card template below and ends with an original-client scenario.
+
+| WP | Scope and key checks |
+|---|---|
+| D1 | Login, spawn, team, possession and profile cosmetics. |
+| D2 | Game state, warmup, aircraft, safe-zone and end phases, replicated timers. |
+| D3 | Bus path, jump, skydiving, glider and landing; protected path requires further recovery. |
+| D4 | Inventory, fast arrays, quickbars, grant/equip/drop/stack/ammo. |
+| D5 | Ability grants, attributes, activation, effects and cues. |
+| D6 | Weapon validation, hits, projectiles, reload, ammo and damage. |
+| D7 | Health, DBNO, death, kill feed, placement, spectate and victory. |
+| D8 | Pickaxe hits, weak points and resource grants; Fable is handling remote pickaxe research. |
+| D9 | Building placement, costs, support, edit, repair and destruction. |
+| D10 | Loot tables, chest/floor/supply-drop rolls and pickup spawning. |
+| D11 | Storm phases, shrink and damage. |
+| D12 | Vehicles, water and ziplines; spawner and movement receive path need recreation. |
+| D13 | Season 12 AI, henchmen, bosses, vaults and navigation/behavior assets. |
+| D14 | Consumables, traps and throwables. |
+| D15 | Teams, revive, reboot, markers and chat. |
+| D16 | Match stats, XP, quests and backend results. |
+| D17 | Replication graph, relevancy and dormancy for scale; not required for a first match. |
+
+D0 records for each captured and engine-called body its address, stub or protected destination, whether that call is the main effect or incidental, and notes; classify the bodies needed for D1–D11 as R, D or X. Extend reflected coverage to C++-only code and protected paths, and re-run the guard-only rule. D-triage records each draft as complete (callees named and present), partial (missing helpers listed), stripped-shell or out of scope; do not silently promote draft bodies to runtime proof.
+
+System leads: D1 has the 59 engine-called override addresses (their old names were shifted); D2 and D11 use the R1/R2/R5/R6 match and storm cards; D3 uses the R1 and protected skydiving work; D4/D5 use the C-world and D5 cards; D6/D7 use D6 and R3; D8–D10 use D4/D5/R4 and the G8 combat/loot cards; D12–D14 use D14-D16 vehicles/AI/quests; D15–D16 use the backend and G9 cards. Card numbering differs from WP numbering: follow the topic, not the number. After baseline login/phase/ability/inventory/storm/aircraft, validate loot, combat, elimination, harvesting, building, squads and results; schedule vehicles and AI after first playable match and scaling work later. The current observed gaps in the interaction coverage take priority over historical ordering.
+
+### Integrated baselines and remaining diagnostics
+
+- **K1 — original constructor defaults:** integrated and applied at startup. The original stores exposed missing replication defaults and sentinels, including `LastSafeZoneIndex = -1`, `MaxPlayerStructures = -1`, building permission flags and aircraft/end-game time sentinels. When changing the extraction or application, check property-width splitting, conditional stores, inherited CDO order and removal of superseded hand-written stand-ins; verify the application log and G6/G7 regressions. The historical instruction to wire K1 is complete, not a current task.
+- **K2 — Blueprint pawn baseline:** the original Blueprint pawn path and dedicated-server animation-decode workaround are integrated. The native parent lacks the original animation Blueprint; the server skips unsupported cooked animation decoding, while clients render their own animation. Verify idle, run, pickaxe and remote-observer animation in the relevant scenarios; that remaining parity work does not reopen the completed integration baseline.
+- **Building placement diagnostic:** if the client preview remains red, inspect client placement check `0x14236e470` (controller virtual `+0x1a20`): result 5 is structure cap (`0x141ea12b0`); 6 is class/controller predicate `+0x1968`, flag `+0x1a48`, or a disallowed location tag; 4 is missing client-side `StructuralSupportSystem` (`AFortGameStateZone+0xb60`); 3 is support/collision (`0x141c664b0` → `0x141c66f50`); 7–10 are layout requirements (`+0xe14..e16`). Compare the reported double-wide ghost to one wall's width. Validate `ServerCreateBuildingActor` against the class named by the client's `AllPlayerBuildableClasses` handle (built client-side by `0x141e92db0` / `0x141df9620`), not a held-tool stand-in. These are leads to verify, not evidence that placement works.
+
+The named PlayerState ability-system component and attribute sets must match original default-subobject names and flags or replication may populate a second object while the client HUD reads its empty original. The equip path also needs `ClientInternalEquipWeapon` (`0x142a16c90`) alongside `CurrentWeapon`; the existing call does not establish remote attachment parity. Fortnite's extended gameplay-effect context differs from stock; the observed tag-dictionary fix avoided earlier cue serialization errors in the cited run, but does not prove all GAS paths. For server crashes use matching symbols and distinguish UE's `SIGTRAP` ensure from the actual crash; `-FortniteSpawnTestPawn` can reproduce pawn startup without a client.
+
+### E — backend
+
+E1 trusted websocket TLS; E2 registration, admission, heartbeat and result integration; E3 XMPP presence/party/push; E4 two-client party and possible beacons; E5 12.60 catalog/content/calendar/keychain; E6 progression and quest events; E7 gifting/friends/stats/leaderboards (gifting deferred by request); E8 launcher/AppES and G11; E9 cloud-storage hotfixes. The backend table above states the tested scope; see [backend remaining](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/E-backend-remaining.md) and [backend README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server/README.md).
+
+For E1, determine why libwebsockets rejects the local certificate, test trusted local CA or a diagnostic alternative and remove plaintext dependence only when demonstrated. E2 covers address/port/playlist/build registration, heartbeats, start/end state, key handoff and durable results; its full client-to-match-to-profile round trip is the acceptance. E3 needs TLS/auth/presence, party rooms and MCP push; E4 requires actual two-client party behavior and a beacon decision. E5 records price provenance, historical storefronts and calendar rather than treating inferred prices as fact. E6 connects native events and results to XP, levels, challenges and style tokens. E7 follows client-visible needs and the user's gifting deferral. E8 tests launcher/AppES and unchanged-client criterion separately from the supported launcher. E9 evaluates minimal cloud hotfixes including client configuration.
+
+### F — project documentation
+
+F1 label stale documents and maintain this page as canonical; F2 move scattered findings into probe/protocol reports; F3 switch treemap input to the runtime ledger only when its coverage supports it. Until then the native tile remains a static estimate.
+
+## Research card index
+
+Before implementation read the card named for the system. [Wire A](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/A-wire-findings.md) covers packet and control-channel decisions; [D server-code findings](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D-server-code-in-client-findings.md) corrects the shifted engine-override names. [D2 match flow](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D2-match-flow.md), [D3 session](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D3-dedicated-session.md), [D4 data](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D4-game-data.md), [D5 stripped RPCs](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D5-stubbed-rpcs-and-recreation.md), [D6 elimination](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D6-combat-and-elimination.md), [C world and abilities](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/C-world-classes-and-abilities.md), [vehicles/AI/quests](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D14-D16-vehicles-ai-quests.md), [G11](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/G11-removing-client-patches.md), and [backend E](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/E-backend-remaining.md) supply the designs. [R1 warmup/aircraft](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/R1-warmup-and-aircraft-code.md), [R2 storm](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/R2-safe-zone-code.md), [R3 end game](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/R3-elimination-and-match-end-code.md), [R4 readiness/build/interact](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/R4-readiness-build-interact-code.md), [R5 playlist and phases](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/R5-playlist-setup-phase-handler-receipts.md), and [R6 playlist trigger/storm](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/R6-playlist-trigger-storm-table-storm-damage.md) refine phase order and runtime dependencies. In particular, phase values are Warmup 2, Aircraft 3, SafeZones 4, EndGame 5; R4 identifies building placement as only a surviving guard despite a nonempty body. Trust the later specific card over older summaries.
+
+## System cards and recovery rules
+
+Classify behavior as R (recover client code), D (load and execute pak data/Blueprints), or X (recreate stripped/protected server behavior or backend). For X answer: what client sends; what it must observe; local prediction; driving data; surviving validation, helpers and fragments; Blueprint events/delegates; resource/ammo/limits/cooldown invariants; and a specific vanilla-client test. Prefer the 12.60 executable, paks and live client evidence, then public UE 4.24–4.26 source; other-version headers are names only, and community material is a lead requiring verification. Check callees and server-only branches even when a body exists. The [D5 sweep](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server_systems/D5-stubbed-rpcs-and-recreation.md) and R4 card correct earlier building assumptions.
+
+Save each concise card at `porting/server_systems/<Dn>-<name>.md`: gate; client-to-server RPC, args, timing, exec/implementation addresses, bucket and draft; server-to-client property or RPC, class, type, condition, handler and consumer; server-only functions, addresses, callers, bucket and state; assets/tables; Blueprint events; recreation answers; test action, expected screen and server log; open questions. Use reflection/native function dumps, replication conditions, captures, draft notes, sweep and `cue4inspect --function-report`.
+
+## Worker rules and reporting
+
+Work one bounded package with explicit file ownership. Label claims `observed` (run/log), `binary` (address), `data` (asset), `source` (file/line), `inferred` (basis), or `guess`; never present guesses as facts. If incomplete, report what was tried, observed and the next concrete step. Keep evidence logs, pcaps and screenshots in ignored `porting/generated/`; commit only code, docs and small JSON. Use the AES key only through `--key-file`; never print or commit it or search for other credentials. Bound searches and log reads. Check UDP with `ss -lun`, terminate by PID, wait for logged builds, stage specific Git paths, avoid directory-wide checkout and push fast-forward only. Treat downloaded archives and analysis projects as untrusted; run Python readers with `-I`.
+
+```text
+WP: <id>            Result: done | partial
+What I changed: <paths>
+What I observed: <facts with evidence labels and log paths>
+Gate impact: <gate or none>
+Follow-ups: <new tasks, one line each>
+```
+
+After a vanilla-client run, record a dated finding in the relevant probe, update this page's single gate table, and derive numbers from their source. Regenerate only the treemap with `python3 -I porting/progress/server_first/refresh_wiki.py /opt/fortnite/fortnite-12.60-wiki`. Workers do not commit; integration and review belong to the orchestrator. Current delegation: `gpt-6-luna` medium for small read-only tasks, `gpt-6.1-terra` medium/high for regular work, `gpt-6.1-sol` medium for very complex tasks, `fork_turns: "none"`.
+
+## File map and commands
+
+Repository: `/opt/fortnite/FortniteClient-12.60-CL-13477524`; paths below are under `porting/`. [Backend README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/server/README.md) and `server/EVIDENCE.md` describe routes and evidence; `server/backend.py`, profile, account, matchmaking and XMPP services implement them. `run_original_client.sh`, `tools/vanilla_play_run.sh` and `tools/second_client.sh` run clients; `generated/runs/` contains local evidence. `native/FortniteLinux.uproject`, `native/Source/FortniteGame/`, generator policies, `behavior/MANIFEST.json`, and `patches/ue425-*.patch` hold server code and engine changes. Engine source is `/opt/fortnite/UnrealEngine`; 4.26 at `/opt/fortnite/UnrealEngine4260` is reference only.
+
+`generated/reflection/`, runtime image `generated/dump/FortniteClient-Win64-Shipping.runtime.exe`, `generated/protected-analysis-20261110/`, `replication_conditions.json`, `engine_trace/`, `server_scope/string_names.json`, `server_scope/local_model/`, `server_systems/` and [tools README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/main/porting/tools/README.md) support recovery. Extracted content is `/mnt/vibrato/fortnite-extracted-full/FortniteGame/Content`; playlists, Athena Blueprints, safe-zone, aircraft, items and balance data live there. `cue4inspect` inspects assets. Other-version SDK dumps under `/opt/fortnite` are naming references only. `master_plan.md`, `REMAINING_WORK.md` and old entitlement/direct-connect blocker notes are historical, not current status.
+
+Build and stage with `porting/tools/build_server.sh --stage`; run vanilla scenarios with `porting/tools/vanilla_play_run.sh` and wait with `porting/tools/wait_run.sh`. Backend tests: `python3 -I porting/server/tests/test_services.py`. For dedicated-server debugging, use matching staged debug symbols and gdb `handle SIGTRAP nostop noprint`; the UE ensure trap is not itself the crash. Check `MatchFlow`, `Inventory`, `Building`, `Health`, `EndGame`, connection-close and client network/streaming warnings. `rd.py ADDR Class --exact`, `off.py`, `learefs.py`, `callers.py`, asset tools and the capture cache are useful bounded research tools. The original defaults are already applied; named default subobjects, Blueprint pawn class, server animation decode workaround, engine checksum compatibility and Fortnite GAS serialization remain important diagnostic lessons. Bind missing RPC overrides via `SetNativeFunc` until real bodies are integrated. Stage dependencies carefully and validate the staged server; current strict closure staging supersedes older blanket staging advice.
+
+### Detailed paths and run checks
+
+Backend implementation: `server/oauth_service.py`, `account_service.py`, `profile_service.py`, `profile_defaults.py`, `catalog.py`, `local_currency.py`, `season12_rewards.py`, `repair_season12.py`, `party_service.py`, `chat_service.py`, `frontend_stubs.py`, `content_service.py`, `cloudstorage_service.py`, `matchmaking.py`, `local_ws.py`, `probe_server.py`, `tests/test_*.py`, and `smoke_matchmaking.py`. `server_surface.md`, `MATCHMAKING_PROBE.md`, `direct_connect_results.md` and `original_client_net_protocol.md` record observations; some old blocker paragraphs are superseded. The original client runner starts the backend in a private network namespace; the old direct runner is largely superseded. Client diagnostic patches are `server/patch_curl_verify.py`, `patch_appes_diagnostic.py` and `patch_oodle_min_size.py`.
+
+Native sources include `FortniteGame.cpp`, `Private/FortniteAthenaGameplay.cpp`, generated classes, `native/Config/DefaultEngine.ini`, `gen_native_classes.py`, `promote_native_classes.sh`, `generator_policies/`, `behavior/<Class>/<Fn>.inc`, engine patches and `server/smoke_join.sh`. Never hand-edit generated class output. `generated/wine-prefix/` holds the Wine prefix and loose Engine.ini. Reflection inputs include `native_funcs.json`, `class_checksums.json`, `generated/thunk-table/final3.json`, decompiles and class-vtables; `virtual_slots.py` and `behavior/vtable_lookup.py` resolve slots. The name index is `server_scope/string_names.json`; the local capture package is `/opt/fortnite/local-model-package/` and Ghidra is under `/opt/fortnite/ghidra-projects` and `/opt/fortnite/ghidra-install`. Content includes Athena playlists, composite game data, Blueprints, safe-zone/aircraft/supply-drop/item/balance data and `generated/DefaultEngine.ini`; encrypted-pak tools accept `--key-file`.
+
+A reusable solo smoke run (run from repository root; replace the run directory after the runner prints it):
+
+```bash
+porting/tools/build_server.sh --stage
+FN_RUN_LABEL=apollo-smoke FN_RENDERER=dxvk FN_LP_NUM_THREADS=4 \
+FN_SERVER_MAP=/Game/Athena/Apollo/Maps/Apollo_Terrain \
+FN_SERVER_URL_OPTS='?RequiredPlayers=1' \
+FN_SERVER_ARGS='-FortniteSkipUnconvertedLegacyShaderMaps -FortniteTolerateNeedLoadDependencies -FortniteSkipEngineClassNetChecksum -FortniteWarmupSeconds=20 -FortniteSafeZoneTimeScale=0.1 -FortniteBlueprintPawn -FortniteNoServerAnimDecode' \
+porting/tools/vanilla_play_run.sh 1800 &
+porting/tools/wait_run.sh porting/generated/runs/<run-directory> 'landed|UNetConnection::Close' 900
+```
+
+Replace `<run-directory>` with the actual run directory before executing the wait command; inspect the launch arguments, map and result rather than treating the wait match as acceptance. Set `FN_ACTIONS` for the intended client inputs; add `FN_SECOND_CLIENT=1`, an isolated `FN_STATE_DIR` and two-player URL options for a two-client scenario.
+
+The stage command logs to `generated/builds/`. The vanilla runner accepts `FN_RUN_LABEL`, `FN_RENDERER`, `FN_LP_NUM_THREADS`, `FN_SERVER_MAP`, `FN_SERVER_URL_OPTS`, `FN_SERVER_ARGS`, `FN_ACTIONS`, `FN_SECOND_CLIENT`, `FN_STATE_DIR`, and `FN_NETWORK_TRACE`; use the current runner documentation and inspect its exact resulting launch command and map before accepting a run. `?RequiredPlayers=1?PauseWarmup` holds warmup for testing; use two required players for a two-client scenario. `FN_SERVER_LOG_CMDS` controls extra logging. DXVK/lavapipe startup can take several minutes and may crash intermittently; wait for run completion, and use screenshots and both logs as appropriate. The original run guide's `xdotool` and `ffmpeg` capture can be used on the active X display; do not expose secrets in logs. Completed large logs/pcaps may be removed only after findings and required evidence are retained. Original constructor values were recovered with `tools/ctor_defaults.py`; verify default subobject names and `RF_DefaultSubObject`, Blueprint pawn animation, engine class checksums and gameplay-effect wire format before attributing visible failures to gameplay code. Preserve the distinction between a missing client asset, a replication failure and an unimplemented authority lifecycle.
+
+Other research leftovers: inspect playlist copy `0x1419b47b0`; place setter `0x141a5a880`, `0x141962af0`, `0x1419fc560`, `0x141988940`, `0x1419a9580`, `0x1419ae490`, `0x1419797b0`, and plugin callbacks `0x1419a42b0` / `0x1419a4830`. Use `rd.py ADDR Class --exact` when the start is known, `off.py Class 0xOFF` for inherited property offsets, `learefs.py 0xADDR` for address references and the decompile cache under `/opt/fortnite/local-model-package/captures/`.
+
+## Open decisions
+
+Defaults: allow loose client config/hotfixes with the executable on disk unchanged; retain necessary diagnostics while pursuing the separate G11 criterion; pursue solo BR first, then squads, deferring Creative, Save the World and tournaments; pause bulk low-confidence draft generation until system triage and runtime evidence establish value. Research leftovers include the guard-only RPC sweep, playlist-to-GameState copy at `0x1419b47b0`, and unresolved helpers listed in the [immutable historical plan snapshot](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/blob/f5e3cf77/porting/SERVER_FIRST_PLAN.md). The snapshot's older status and handoff are superseded by this page.
