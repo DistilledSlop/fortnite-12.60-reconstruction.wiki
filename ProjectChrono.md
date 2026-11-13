@@ -34,6 +34,10 @@ The launcher reports helper readiness separately from whether the game process i
 
 *The original client after secure local login through ProjectChrono, rendered with DXVK under Wine. The character, lobby background and daily challenge are visible. This capture verifies lobby rendering; full match validation remains separate.*
 
+![Original Season 2 Battle Pass room rendered under DXVK](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/battle-pass.png)
+
+*The Season 2 Battle Pass room opens with its agents and challenge table. Individual faction-selection and reward flows are still being validated.*
+
 ## Two-client verification
 
 ![Two original clients share a party through the local backend](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/party.png)
