@@ -28,6 +28,12 @@ The launcher starts the shipping executable directly without an EAC or BattlEye 
 The launcher reports helper readiness separately from whether the game process is running. Neither a running process nor helper readiness proves a successful login. See the [source and README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/local_client) for build details and current limitations.
 
 
+## Rendered lobby
+
+![ProjectChrono launches the original Fortnite client into a fully rendered lobby](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/lobby.png)
+
+*The original client after secure local login through ProjectChrono, rendered with DXVK under Wine. The character, lobby background and daily challenge are visible. This capture verifies lobby rendering; full match validation remains separate.*
+
 ## Two-client verification
 
 ![Two original clients share a party through the local backend](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/party.png)
