@@ -52,7 +52,7 @@ The launcher reports helper readiness separately from whether the game process i
 
 ![Maya’s custom scarf color is finalized in the original client](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/maya-scarf.png)
 
-*The custom color picker also saves and finalizes the scarf. Both upgrades and preview saving returned HTTP 200, and the lobby displayed the chosen appearance. These captures use an eligible test profile; earning the keys through native gameplay remains unverified. Backend [commit 9e04cda4](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/commit/9e04cda4) passed 370 tests.*
+*The custom color picker also saves and finalizes the scarf. Both upgrades and preview saving returned HTTP 200. The lobby displayed the chosen appearance again after restarting both the backend and client. These captures use an eligible test profile; earning the keys through native gameplay remains unverified. Backend [commit 9e04cda4](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/commit/9e04cda4) passed 370 tests.*
 
 ## Two-client verification
 
