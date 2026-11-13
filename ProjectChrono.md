@@ -2,7 +2,7 @@
 
 ProjectChrono is a lightweight Windows launcher for the original Fortnite 12.60 client (CL 13477524) and the reconstructed local backend. Its modern interface brings game files, account settings and local server configuration into one window.
 
-**Status: G11 remains open.** The original client reaches helper readiness and has made successful HTTPS telemetry requests, but currently crashes during startup before account login. Login, friends, parties, lobby and WebSocket flows have not been validated end to end. Native Windows end-to-end testing is still pending.
+**Status: local login and XMPP now work in the Wine probes.** ProjectChrono reaches the original client’s frontend, authenticates a local account, connects its TLS WebSocket/XMPP session and receives party updates. The startup crash was resolved by delaying the AppES patch until the frontend boundary. Native Windows, two-client friends/party flows and match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
 
 ![ProjectChrono launcher showing its settings and Play button](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/launcher.png)
 
@@ -21,8 +21,8 @@ ProjectChrono is a lightweight Windows launcher for the original Fortnite 12.60 
 
 ## How local mode works
 
-Before starting the client, ProjectChrono validates the public CA and adds it to the current Windows user's Trusted Root Certification Authorities store. This trust-store change persists for that account, so use only a CA controlled by your backend. Certificate chain, hostname and public-key pin checks remain enabled.
+Before starting the client, ProjectChrono validates the public CA and adds it to the current Windows user's Trusted Root Certification Authorities store. This trust-store change persists for that account, so use only a CA controlled by your backend. Certificate chain, hostname and public-key pin checks remain enabled. An isolated test using an untrusted server certificate with the same hostnames was rejected with SSL certificate errors and no login.
 
-The launcher starts the shipping executable directly without an EAC or BattlEye wrapper and loads a helper into the child process. The helper redirects supported service lookups and adjusts the six known domain pins in process memory; the original executable on disk is unchanged. This is an explicitly patched local mode. It also includes an AppES exit diagnostic, which does not establish successful entitlement verification. Unsupported executable layouts are rejected.
+The launcher starts the shipping executable directly without an EAC or BattlEye wrapper and loads a helper into the child process. The helper redirects supported service lookups and adjusts the six known domain pins in process memory; the original executable on disk is unchanged. This is an explicitly patched local mode. It also includes an AppES exit diagnostic, which does not establish successful entitlement verification. The helper waits for this launch’s unique session token and frontend marker in the normal client log before applying AppES. This prevents old logs from triggering the patch during protected startup. Setup requires the default client log location; custom log locations are not yet supported. Unsupported executable layouts are rejected.
 
 The launcher reports helper readiness separately from whether the game process is running. Neither a running process nor helper readiness proves a successful login. See the [source and README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/local_client) for build details and current limitations.
