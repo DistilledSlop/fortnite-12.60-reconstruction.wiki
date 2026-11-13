@@ -31,7 +31,6 @@ Current as of 2026-11-13. This checklist covers the user's reported problems, in
 
 - [ ] **Connection stability — open/recheck.** Both clients must remain connected without the reported kicks/lost-connection failures. The exact `CharacterMesh0` checksum difference was corrected and the later manual client joined without recurrence; fresh two-client acceptance is still required.
 - [ ] **Actual match lag and yellow/red network warning — open.** Diagnose and reduce the observed match latency/hitches, with measurements during ground play and building. Retained phase RTT was 113 ms in warmup and 402 ms in aircraft; the in-match indicator checks match ping/loss independently of region probes.
-- [x] **9999 ms region ping — measured local probes verified.** In `20261113-normal-phase-pose-1`, the original client accepted the local QoS configuration and logged `Datacenter[LOCAL] Avg: 0 Num: 5; Adjusted: 1`: five measured loopback samples, rounded to milliseconds. The runner now enables this local responder by default. This does not resolve actual match latency or the yellow/red network warning.
 - [ ] **Owner/observer position and animation desync — open.** The other player must occupy the same location and show the correct movement/animation from both viewpoints; earlier measured vertical disagreement remains unresolved. The new aim reader is built; recovery of the original packed-data producer has not been integrated.
 - [ ] **Bus position differs by client/join order — open.** Verify the same flight position at a shared time on both clients, including reversed join order. Shared start timestamps alone did not eliminate the observed offset.
 - [ ] **Spawn-island countdown → battle-bus transition — open.** Show the intended waiting/countdown UI on spawn island and transition both clients onto the bus at the intended time. Existing warmup/aircraft code and prior phase observations do not establish this complete flow.
@@ -57,6 +56,10 @@ The user supplied these corrections on 2026-11-13; they supersede the earlier �
 - [x] **Other-player names:** the garbled name is confirmed fixed.
 - [x] **Locker-selected character:** the selected character has been working.
 - [x] **Automatic glider deployment:** the user saw it work. Manual deployment and complete owner/observer presentation remain on the open list.
+
+### Measured diagnostic results
+
+- [x] **9999 ms region ping — measured local probes verified.** In `20261113-normal-phase-pose-1`, the original client accepted the local QoS configuration and logged `Datacenter[LOCAL] Avg: 0 Num: 5; Adjusted: 1`: five measured loopback samples, rounded to milliseconds. The runner now enables this local responder by default. This does not resolve actual match latency or the yellow/red network warning.
 
 **Lighthouse:** the earlier finding was that its rotation appeared to be cosmetic material animation. It is removed from the confirmed gameplay/synchronization bug list. Its exact clock/phase contract remains unproven; different visual phases alone do not establish a server-sync defect.
 
