@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Project status](Project-Status)
 - [Vanilla client on our server: status and roadmap](Server-First-Scope-Mockup)
+- [ProjectChrono launcher](ProjectChrono)
 - [Reconstruction screenshots](Visual-Progress)
 - [Setup and workflow](Setup-and-Workflow)
 - [Architecture](Architecture)
