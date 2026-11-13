@@ -2,7 +2,7 @@
 
 ProjectChrono is a lightweight Windows launcher for the original Fortnite 12.60 client (CL 13477524) and the reconstructed local backend. Its modern interface brings game files, account settings and local server configuration into one window.
 
-**Status: secure local login and two-client social flows work in Wine probes.** ProjectChrono reaches the original client’s frontend, authenticates a local account and connects its TLS WebSocket/XMPP session. Verified client UI flows include friend acceptance and online presence, party invitation and acceptance with captain confirmation, promotion, ready-state updates, whisper and party chat, and kicking. Native Windows, remaining social edge cases, voice transport and full match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
+**Status: secure local login and two-client social flows work in Wine probes.** ProjectChrono reaches the original client’s frontend, authenticates a local account and connects its TLS WebSocket/XMPP session. Verified client UI flows include friend acceptance and online presence, party invitation and acceptance with captain confirmation, promotion, ready-state updates, whisper and party chat, and kicking. Brutus’s faction mission can also be accepted and switched through the original client. Native Windows, remaining social edge cases, voice transport and full match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
 
 ![ProjectChrono launcher showing its settings and Play button](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/launcher.png)
 
@@ -36,7 +36,13 @@ The launcher reports helper readiness separately from whether the game process i
 
 ![Original Season 2 Battle Pass room rendered under DXVK](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/battle-pass.png)
 
-*The Season 2 Battle Pass room opens with its agents and challenge table. Individual faction-selection and reward flows are still being validated.*
+*The Season 2 Battle Pass room opens with its agents and challenge table. Brutus’s mission activation and switching are verified below; the other agents and reward presentation still need original-client validation.*
+
+## Faction missions
+
+![Brutus's Ghost mission shows In Progress after switching from Shadow in the original client](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/faction.png)
+
+*Brutus’s final Ghost mission after switching from Shadow through the original client. Both native requests returned HTTP 200 and the selected mission displayed IN PROGRESS. This probe used an eligible test profile; gameplay-earned completion and reward presentation remain unverified.*
 
 ## Two-client verification
 
