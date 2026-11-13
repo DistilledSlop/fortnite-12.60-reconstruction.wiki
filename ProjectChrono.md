@@ -1,21 +1,17 @@
 # ProjectChrono
 
-ProjectChrono is a lightweight launcher for the original Fortnite 12.60 client (CL 13477524) and the reconstructed local backend (`ProjectChrono.exe` on Windows, and a matching native Linux Qt 6 build `ProjectChrono` that runs it inside a Wine or Proton prefix). Its interface brings game files, account settings, Linux runtime selection and local server configuration into one window.
+ProjectChrono is a lightweight launcher for the original Fortnite 12.60 client (CL 13477524) and the reconstructed local backend (`ProjectChrono.exe`, running natively on Windows and directly under Wine or Proton on Linux). Its modern interface brings game files, account settings and local server configuration into one window.
 
-**Status: secure local login and two-client social flows work in Wine probes, and native Linux launch with Proton (`GE-Proton11-12`) logs into the local backend cleanly.** ProjectChrono reaches the original client’s frontend, authenticates a local account and connects its TLS WebSocket/XMPP session. Verified client UI flows include friend acceptance and online presence, party invitation and acceptance with captain confirmation, promotion, ready-state updates, whisper and party chat, and kicking. Brutus’s faction mission can also be accepted and switched through the original client. Native Windows, remaining social edge cases, voice transport and full match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
+**Status: secure local login and two-client social flows work in Wine and Proton probes.** ProjectChrono reaches the original client’s frontend, authenticates a local account and connects its TLS WebSocket/XMPP session. Verified client UI flows include friend acceptance and online presence, party invitation and acceptance with captain confirmation, promotion, ready-state updates, whisper and party chat, and kicking. Brutus’s faction mission can also be accepted and switched through the original client. Native Windows, remaining social edge cases, voice transport and full match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
 
 ![ProjectChrono launcher showing its settings and Play button](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/launcher.png)
 
-*The Windows ProjectChrono interface, captured under Wine on Linux.*
-
-![ProjectChrono native Linux launcher with Wine and Proton runtime selection](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/launcher-linux.png)
-
-*The native Linux Qt 6 build (`ProjectChrono`), showing the `LINUX RUNTIME` card for Wine and Proton prefixes.*
+*The ProjectChrono interface, captured under Wine on Linux.*
 
 ## Build and set up
 
-1. With MinGW-w64 (and optionally `qt6-base-dev` for the native Linux build) installed on Linux, run `bash porting/local_client/build.sh` from the repository root. The output is in `porting/generated/local-client-tools/`.
-2. Put `ProjectChrono.exe`, `FortniteLocalHelper.dll` and `local-server.ini` (plus `ProjectChrono` for native Linux) beside the installation's `FortniteGame` directory, or browse to the full shipping executable in the launcher. On Linux, select Wine or Proton and the target prefix in the `LINUX RUNTIME` card.
+1. With MinGW-w64 installed on Linux, run `bash porting/local_client/build.sh` from the repository root. The output is in `porting/generated/local-client-tools/`.
+2. Put `ProjectChrono.exe`, `FortniteLocalHelper.dll` and `local-server.ini` beside the installation's `FortniteGame` directory, or browse to the full shipping executable in the launcher. On Linux, run `ProjectChrono.exe` under Proton (e.g. as a Non-Steam Game or via `proton run`) or Wine.
 3. Supply the backend's **public** CA certificate as `server-ca.pem`. Keep the server's private key private. The backend must already be running on TLS port 443 with certificates valid for the original service hostnames; the launcher does not start it.
 4. Select the backend IPv4 address and local account, then choose **Play**. Play saves the settings and launches the client. Use **Open log** for helper setup diagnostics.
 
