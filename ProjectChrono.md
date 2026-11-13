@@ -2,7 +2,7 @@
 
 ProjectChrono is a lightweight Windows launcher for the original Fortnite 12.60 client (CL 13477524) and the reconstructed local backend. Its modern interface brings game files, account settings and local server configuration into one window.
 
-**Status: local login and XMPP now work in the Wine probes.** ProjectChrono reaches the original client’s frontend, authenticates a local account, connects its TLS WebSocket/XMPP session and receives party updates. The startup crash was resolved by delaying the AppES patch until the frontend boundary. Native Windows, two-client friends/party flows and match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
+**Status: secure local login and two-client social flows work in Wine probes.** ProjectChrono reaches the original client’s frontend, authenticates a local account and connects its TLS WebSocket/XMPP session. Verified client UI flows include friend acceptance and online presence, party invitation and acceptance with captain confirmation, promotion, ready-state updates, whisper and party chat, and kicking. Native Windows, remaining social edge cases, voice transport and full match gameplay still need end-to-end validation. The historical G11 gate requiring no in-memory patches remains open; this is the user-authorized patched local mode.
 
 ![ProjectChrono launcher showing its settings and Play button](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/launcher.png)
 
@@ -26,3 +26,14 @@ Before starting the client, ProjectChrono validates the public CA and adds it to
 The launcher starts the shipping executable directly without an EAC or BattlEye wrapper and loads a helper into the child process. The helper redirects supported service lookups and adjusts the six known domain pins in process memory; the original executable on disk is unchanged. This is an explicitly patched local mode. It also includes an AppES exit diagnostic, which does not establish successful entitlement verification. The helper waits for this launch’s unique session token and frontend marker in the normal client log before applying AppES. This prevents old logs from triggering the patch during protected startup. Setup requires the default client log location; custom log locations are not yet supported. Unsupported executable layouts are rejected.
 
 The launcher reports helper readiness separately from whether the game process is running. Neither a running process nor helper readiness proves a successful login. See the [source and README](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/tree/main/porting/local_client) for build details and current limitations.
+
+
+## Two-client verification
+
+![Two original clients share a party through the local backend](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/party.png)
+
+*The original client shows the second player in its party after a native invitation, acceptance and captain confirmation. These tests use Wine’s builtin graphics for fast UI checks, so the 3D lobby background is black.*
+
+![The original client receives a whisper and a party message](https://raw.githubusercontent.com/wiki/DistilledSlop/fortnite-12.60-reconstruction/assets/projectchrono/chat.png)
+
+*The receiving client shows the new leader, their ready state, a whisper and a party chat message. Backend [commit 1572fd35](https://github.com/DistilledSlop/fortnite-12.60-reconstruction/commit/1572fd35) also passed 313 backend tests. Full backend and match validation remains pending.*
